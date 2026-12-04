@@ -68,7 +68,8 @@ function vseries(v, p, m) {
   const d = v.platforms && v.platforms[p];
   if (!d || !d.hours || !d[m]) return null;
   const t0 = Date.parse(v.posted);
-  const s = mk(d.hours.map((h) => t0 + h * HOUR), d[m]);
+  const h0 = Math.floor(t0 / HOUR) * HOUR; // offsets count from the hour the video went up in
+  const s = mk(d.hours.map((h) => h0 + h * HOUR), d[m]);
   // a video has nothing at the moment it goes up, so its line starts there even before the first sample
   const from = d.posted ? Date.parse(d.posted) : t0;
   if (s && from < s.a) { s.t.unshift(from); s.v.unshift(0); s.a = from; }
