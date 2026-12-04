@@ -20,7 +20,7 @@ const VECTOR_VS = HASH + `
 attribute float aB;
 attribute float aF;
 uniform vec3 uMin, uSize;
-uniform float uTime, uPx, uFade1, uFade2, uDensity, uIntro, uScan, uMotion, uFocus, uScatter, uAspect, uAlpha;
+uniform float uTime, uPx, uFade1, uFade2, uDensity, uIntro, uScan, uMotion, uFocus, uScatter, uAspect, uAlpha, uCharge;
 uniform vec2 uMouse;
 varying vec3 vColor;
 varying float vAlpha;
@@ -47,6 +47,10 @@ void main(){
   float scan = 0.0;
   arc = min(1.0, arc);
   p += uMotion * 0.0022 * vec3(sin(uTime * 0.9 + h1 * 40.0), cos(uTime * 0.8 + h2 * 40.0), sin(uTime * 0.7 + h3 * 40.0));
+  // a held press charges the cloud: it trembles and sparks before it lets go
+  float ch = uCharge * uCharge;
+  p += ch * 0.016 * uMotion * (vec3(hash(id + sB), hash(id + sB + 1.3), hash(id + sB + 2.6)) - 0.5);
+  arc = max(arc, step(1.0 - 0.1 * ch, hash(id * 1.37 + sB)));
   float k = clamp(uIntro * 1.6 - h3 * 0.6, 0.0, 1.0);
   k = 1.0 - pow(1.0 - k, 3.0);
   p = mix(p + (vec3(h1, h2, h3) - 0.5) * vec3(2.6, 2.6, 3.0) * uMotion, p, k);
@@ -254,7 +258,7 @@ async function start() {
     uMin: { value: new THREE.Vector3(...V.min) }, uSize: { value: new THREE.Vector3(...V.size) },
     uTime: { value: 0 }, uPx: { value: 1 }, uFade1: { value: 0 }, uFade2: { value: 0 }, uDensity: { value: 1 },
     uIntro: { value: 0 }, uScan: { value: -9 }, uMotion: { value: 1 }, uFocus: { value: 1 }, uScatter: { value: 0 },
-    uAspect: { value: 1 }, uAlpha: { value: 0.5 }, uMouse: { value: new THREE.Vector2(9, 9) },
+    uAspect: { value: 1 }, uAlpha: { value: 0.5 }, uCharge: { value: 0 }, uMouse: { value: new THREE.Vector2(9, 9) },
   };
   const vector = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: vu, vertexShader: VECTOR_VS, fragmentShader: POINT_FS, ...blend }));
   vector.frustumCulled = false;
@@ -338,6 +342,8 @@ async function start() {
   const scatter = { v: 0, vel: 0, target: 0, x: 9, y: 9 };
   const ring = { angle: 0.35, vel: 0, target: null, dragging: false, moved: 0, lastX: 0, lastT: 0, id: null, hold: 0, spin: true, touch: false };
   let hovered = -1, focused = -1, suppressClick = false;
+  // press and hold on Vector for about two seconds: the cloud charges, lets go, and the lab opens
+  const hold = { on: false, t: 0, x: 0, y: 0, charge: 0, leaving: false };
 
   function setMouse(e) {
     mouse.x = (e.clientX / W) * 2 - 1;
@@ -357,6 +363,7 @@ async function start() {
       ring.lastX = e.clientX; ring.lastT = now;
       if (ring.moved > 6) document.documentElement.classList.add('drag');
     }
+    if (hold.on && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 12) hold.on = false;
   }, { passive: true });
   addEventListener('pointerdown', (e) => {
     if (e.target.closest && e.target.closest('#privacy')) return;
@@ -367,7 +374,10 @@ async function start() {
     ring.touch = e.pointerType !== 'mouse';
     const u = pxUnit / dpr;
     const ex = (e.clientX - W / 2 - center.x * u) / (0.62 * u), ey = (e.clientY - H / 2 + 0.05 * u) / (0.95 * u);
-    ring.spin = !ring.touch || !!(e.target.closest && e.target.closest('#links a')) || ex * ex + ey * ey > 1;
+    const onLink = !!(e.target.closest && e.target.closest('#links a'));
+    ring.spin = !ring.touch || onLink || ex * ex + ey * ey > 1;
+    hold.on = !onLink && !hold.leaving && ex * ex + ey * ey <= 1;
+    hold.t = performance.now(); hold.x = e.clientX; hold.y = e.clientY;
     ring.dragging = true; ring.id = e.pointerId; ring.moved = 0; ring.target = null;
     if (ring.spin) ring.vel = 0;
     ring.lastX = e.clientX; ring.lastT = performance.now();
@@ -375,6 +385,7 @@ async function start() {
   function up(e) {
     if (e.pointerId !== ring.id) return;
     mouse.down = false;
+    hold.on = false;
     if (ring.dragging) {
       ring.dragging = false;
       suppressClick = ring.moved > 6;
@@ -389,6 +400,8 @@ async function start() {
   addEventListener('pointerup', up, { passive: true });
   addEventListener('pointercancel', up, { passive: true });
   document.addEventListener('mouseleave', () => { mouse.has = false; });
+  addEventListener('contextmenu', (e) => { if (hold.on || hold.leaving) e.preventDefault(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) { hold.leaving = false; hold.on = false; hold.charge = 0; } });
   anchors.forEach((a, i) => {
     a.draggable = false;
     a.addEventListener('click', (e) => { if (suppressClick) e.preventDefault(); });
@@ -434,7 +447,15 @@ async function start() {
     time += dt;
     vu.uTime.value = time;
     vu.uMotion.value = motion;
-    intro = Math.min(1, intro + dt / (motion ? 2.6 : 0.6));
+    if (hold.on && !hold.leaving && now - hold.t > 2000) { hold.leaving = true; hold.on = false; }
+    const chT = hold.leaving ? 1 : hold.on ? Math.min(1, Math.max(0, (now - hold.t - 300) / 1700)) : 0;
+    hold.charge += (chT - hold.charge) * (1 - Math.exp(-dt * (chT > hold.charge ? 12 : 5)));
+    vu.uCharge.value = hold.charge;
+    if (hold.leaving) {
+      const was = intro;
+      intro = Math.max(0, intro - dt / (motion ? 0.75 : 0.25));
+      if (was > 0 && intro === 0) location.assign('lab/');
+    } else intro = Math.min(1, intro + dt / (motion ? 2.6 : 0.6));
     vu.uIntro.value = intro;
     lu.uIntro.value = Math.max(0, Math.min(1, intro * 1.4 - 0.4));
     dust.visible = motion === 1;
@@ -538,7 +559,7 @@ async function start() {
   }
   document.addEventListener('visibilitychange', () => setRunning(!document.hidden));
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setRunning(false); fail(); });
-  if (DEBUG) window.__dbg = { look, ring, mouse, vu, lu, hover, fades, frame, set hovered(i) { hovered = i; }, get tier() { return tier; }, get dpr() { return dpr; } };
+  if (DEBUG) window.__dbg = { look, ring, mouse, vu, lu, hover, fades, frame, hold, set hovered(i) { hovered = i; }, get tier() { return tier; }, get dpr() { return dpr; } };
   raf = requestAnimationFrame(frame);
 }
 
