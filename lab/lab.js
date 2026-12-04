@@ -1,5 +1,6 @@
 // Capital Sim Lab analytics: every number is DOM text, everything that glows is one WebGL point cloud.
-// Data: ../data/analytics.json (schema v1, written hourly by the collector); the sample file stands in until it exists.
+// Data: ../data/analytics.json (schema v1, written hourly by the collector). ?sample loads the generated
+// full-scale sample instead, for checking the design; missing data is shown as missing.
 const HOUR = 3600e3, COLS = 512, NP = 5, NB = 8;
 const METRICS = ['views', 'likes', 'comments', 'shares', 'follows', 'engagement'];
 const TINT = { youtube: [1, 0.7, 0.28], tiktok: [0.953, 0.918, 0.847], instagram: [1, 0.42, 0.17], facebook: [0.72, 0.52, 0.31], x: [0.6, 0.59, 0.56] };
@@ -9,6 +10,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const small = matchMedia('(max-width: 760px)');
 const coarse = matchMedia('(pointer: coarse)').matches;
 const DEBUG = /[?&]debug/.test(location.search);
+const SAMPLE = /[?&]sample/.test(location.search);
 
 const state = { metric: 'views', range: 168, mode: 'total', video: null, iso: null, hover: null, scan: null };
 let D = null, hoursT = [], latest = 0, plats = [], cache = new Map(), vids = [], median = 0, sample = false;
@@ -23,10 +25,11 @@ async function getJSON(url) {
   return j;
 }
 async function load() {
-  let j, s = false;
-  try { j = await getJSON('../data/analytics.json'); }
-  catch (e) { try { j = await getJSON('../data/analytics.sample.json'); s = true; } catch (e2) { return; } }
-  D = j; sample = s;
+  let j;
+  try { j = await getJSON(SAMPLE ? '../data/analytics.sample.json' : '../data/analytics.json'); }
+  catch (e) { if (!D) note('waiting for data'); return; }
+  D = j; sample = SAMPLE;
+  note(sample ? 'sample' : '');
   hoursT = D.hours.map((h) => Date.parse(h));
   latest = hoursT[hoursT.length - 1];
   plats = (D.platforms || []).filter((p) => TINT[p]).slice(0, NP);
@@ -38,6 +41,8 @@ async function load() {
   refresh(true);
 }
 
+function note(t) { const n = $('#sample'); n.hidden = !t; n.textContent = t; }
+
 // a cumulative series with the uncollected hours dropped: lookups draw straight through the gaps
 function mk(ts, vs) {
   if (!ts || !vs) return null;
@@ -46,7 +51,8 @@ function mk(ts, vs) {
   return t.length ? { t, v, a: t[0], b: t[t.length - 1] } : null;
 }
 function cum(s, x) {
-  if (x < s.a || x > s.b) return null;
+  if (x < s.a - 1000 || x > s.b + 1000) return null; // a second of slack: chart columns reach samples by arithmetic
+  x = Math.min(s.b, Math.max(s.a, x));
   const t = s.t;
   let lo = 0, hi = t.length - 1;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t[m] <= x) lo = m; else hi = m; }
@@ -54,13 +60,19 @@ function cum(s, x) {
   return s.v[lo] + ((s.v[hi] - s.v[lo]) * (x - t[lo])) / (t[hi] - t[lo]);
 }
 const cumC = (s, x) => cum(s, Math.min(s.b, Math.max(s.a, x)));
+// where a window counts its gains from; one that starts before the history counts from zero
+const base = (s, w) => (w.abs || w.t0 < s.a ? 0 : cum(s, w.t0));
 const video = () => (state.video ? D.videos.find((v) => v.id === state.video) : null);
 
 function vseries(v, p, m) {
   const d = v.platforms && v.platforms[p];
   if (!d || !d.hours || !d[m]) return null;
   const t0 = Date.parse(v.posted);
-  return mk(d.hours.map((h) => t0 + h * HOUR), d[m]);
+  const s = mk(d.hours.map((h) => t0 + h * HOUR), d[m]);
+  // a video has nothing at the moment it goes up, so its line starts there even before the first sample
+  const from = d.posted ? Date.parse(d.posted) : t0;
+  if (s && from < s.a) { s.t.unshift(from); s.v.unshift(0); s.a = from; }
+  return s;
 }
 function series(p, m) {
   const key = (state.video || '') + '|' + p + '|' + m;
@@ -78,11 +90,14 @@ function win() {
   const v = video();
   if (v) {
     const t0 = Date.parse(v.posted);
-    const t1 = state.range ? Math.min(latest, t0 + state.range * HOUR) : latest;
+    let end = latest;
+    for (const p of plats) { const s = series(p, 'views') || series(p, 'likes'); if (s && s.b > end) end = s.b; }
+    const t1 = state.range ? Math.min(end, t0 + state.range * HOUR) : end;
     return { t0, t1: Math.max(t1, t0 + HOUR), abs: true, rel: true };
   }
-  const t0 = state.range ? Math.max(hoursT[0], latest - state.range * HOUR) : hoursT[0];
-  return { t0, t1: Math.max(latest, t0 + HOUR), abs: !state.range, rel: false };
+  // a range longer than the history keeps its full width: the data sits at the right edge, the rest stays empty
+  const t0 = state.range ? latest - state.range * HOUR : Math.min(hoursT[0], latest - 24 * HOUR);
+  return { t0, t1: latest, abs: !state.range, rel: false };
 }
 // engagement is a lifetime ratio within the scope, in percent
 function eng(p, t, clampT) {
@@ -100,7 +115,7 @@ function val(p, m, t, w) {
   const s = series(p, m);
   if (!s) return null;
   const c = cum(s, t);
-  return c == null ? null : c - (w.abs ? 0 : cumC(s, w.t0));
+  return c == null ? null : c - base(s, w);
 }
 function rate(p, m, t, width) {
   if (m === 'engagement') return eng(p, t);
@@ -114,7 +129,7 @@ function endVal(p, m, w) {
   const s = series(p, m);
   if (!s) return null;
   if (w.t1 < s.a) return w.rel ? 0 : null;
-  return cumC(s, w.t1) - (w.abs ? 0 : cumC(s, w.t0));
+  return cumC(s, w.t1) - base(s, w);
 }
 // current pace: the average of the last six hourly steps
 function pace(p, m) {
@@ -194,7 +209,7 @@ function build() {
     }
     raw.push(r); ok.push(o); end.push(e);
   }
-  cols = { w, raw, ok, end, top: niceTop(max), per };
+  cols = { w, raw, ok, end, top: niceTop(Math.max(max, m === 'engagement' ? 1 : 4)), per };
 }
 
 // ---------------------------------------------------------------- text
@@ -221,8 +236,8 @@ const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct
 const two = (n) => String(n).padStart(2, '0');
 function fmtTime(t, w, full) {
   if (w.rel) {
-    const h = (t - w.t0) / HOUR;
-    return '+' + (w.t1 - w.t0 > 72 * HOUR && !full ? Math.round(h / 24) + 'd' : Math.round(h) + 'h');
+    const h = (t - w.t0) / HOUR, span = w.t1 - w.t0;
+    return '+' + (span > 72 * HOUR && !full ? Math.round(h / 24) + 'd' : span < 8 * HOUR ? +h.toFixed(1) + 'h' : Math.round(h) + 'h');
   }
   const d = new Date(t), day = MON[d.getMonth()] + ' ' + two(d.getDate()), hr = two(d.getHours()) + ':00';
   return full ? day + ' · ' + hr : w.t1 - w.t0 <= 48 * HOUR ? hr : day;
@@ -340,7 +355,6 @@ function refresh(moved) {
   $('#scope').hidden = !v;
   if (v) $('#scope').textContent = String(v.title || v.id).toLowerCase();
   $('#vids').classList.toggle('scoped', !!v);
-  $('#sample').hidden = !sample;
   ago();
 
   for (const k of METRICS) {
@@ -359,11 +373,11 @@ function refresh(moved) {
   const iso = state.hover || state.iso;
   dom.plat.forEach((r, i) => {
     const has = cols.end[i] >= 0;
-    let x = scanning ? sampleCol(i, state.scan) : has ? endVal(r.p, m, w) : null;
+    let x = scanning ? sampleCol(i, state.scan) : endVal(r.p, m, w);
     r.v.classList.toggle('scan', scanning && x != null);
     setNum(r.v, x, fmtFor(m), scanning || r.v._scan);
     r.v._scan = scanning;
-    const pc = !has ? null : m === 'engagement' ? pace6eng([r.p]) : pace(r.p, m);
+    const pc = m === 'engagement' ? pace6eng([r.p]) : pace(r.p, m);
     r.r.textContent = pc == null ? '' : m === 'engagement' ? fmtPct(pc) : fmtRate(pc);
     r.b.classList.toggle('off', !!iso && iso !== r.p);
     r.b.setAttribute('aria-pressed', String(state.iso === r.p));
