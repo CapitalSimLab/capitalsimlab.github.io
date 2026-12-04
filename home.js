@@ -336,7 +336,7 @@ async function start() {
   const mouse = { x: 0, y: 0, px: 0, py: 0, speed: 0, has: false, down: false };
   const look = { yaw: 0, pitch: 0 };
   const scatter = { v: 0, vel: 0, target: 0, x: 9, y: 9 };
-  const ring = { angle: 0.35, vel: 0, target: null, dragging: false, moved: 0, lastX: 0, lastT: 0, id: null, hold: 0 };
+  const ring = { angle: 0.35, vel: 0, target: null, dragging: false, moved: 0, lastX: 0, lastT: 0, id: null, hold: 0, spin: true, touch: false };
   let hovered = -1, focused = -1, suppressClick = false;
 
   function setMouse(e) {
@@ -346,7 +346,7 @@ async function start() {
   }
   addEventListener('pointermove', (e) => {
     setMouse(e);
-    if (ring.dragging && e.pointerId === ring.id) {
+    if (ring.dragging && ring.spin && e.pointerId === ring.id) {
       const dx = e.clientX - ring.lastX;
       const now = performance.now();
       const da = (dx / (ringR * pxUnit / dpr)) * 1.0;
@@ -362,7 +362,14 @@ async function start() {
     if (e.target.closest && e.target.closest('#privacy')) return;
     setMouse(e);
     mouse.down = true;
-    ring.dragging = true; ring.id = e.pointerId; ring.moved = 0; ring.vel = 0; ring.target = null;
+    // A finger that starts on Vector himself only parts the points; one that starts on a logo or
+    // beside him turns the ring. A mouse drag always turns the ring.
+    ring.touch = e.pointerType !== 'mouse';
+    const u = pxUnit / dpr;
+    const ex = (e.clientX - W / 2 - center.x * u) / (0.62 * u), ey = (e.clientY - H / 2 + 0.05 * u) / (0.95 * u);
+    ring.spin = !ring.touch || !!(e.target.closest && e.target.closest('#links a')) || ex * ex + ey * ey > 1;
+    ring.dragging = true; ring.id = e.pointerId; ring.moved = 0; ring.target = null;
+    if (ring.spin) ring.vel = 0;
     ring.lastX = e.clientX; ring.lastT = performance.now();
   }, { passive: true });
   function up(e) {
@@ -371,9 +378,9 @@ async function start() {
     if (ring.dragging) {
       ring.dragging = false;
       suppressClick = ring.moved > 6;
-      if (performance.now() - ring.lastT > 80) ring.vel = 0;
+      if (ring.spin && performance.now() - ring.lastT > 80) ring.vel = 0;
       ring.vel = Math.max(-6, Math.min(6, ring.vel));
-      ring.hold = 2.5;
+      if (ring.spin) ring.hold = 2.5;
       document.documentElement.classList.remove('drag');
       setTimeout(() => { suppressClick = false; }, 60);
     }
@@ -458,7 +465,7 @@ async function start() {
     const sp = dt > 0 ? Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py) / dt : 0;
     mouse.px = mouse.x; mouse.py = mouse.y;
     mouse.speed += (sp - mouse.speed) * (1 - Math.exp(-dt * 10));
-    scatter.target = motion && mouse.has && !(ring.dragging && ring.moved > 6) ? Math.min(1, mouse.speed * 0.9) : 0;
+    scatter.target = motion && mouse.has && !(ring.dragging && !ring.touch && ring.moved > 6) ? Math.min(1, mouse.speed * 0.9) : 0;
     scatter.vel += ((scatter.target - scatter.v) * 70 - scatter.vel * 8) * dt;
     scatter.v += scatter.vel * dt;
     vu.uScatter.value = Math.max(0, scatter.v);
