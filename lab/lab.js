@@ -240,7 +240,7 @@ function fmtTime(t, w, full) {
     const h = (t - w.t0) / HOUR, span = w.t1 - w.t0;
     return '+' + (span > 72 * HOUR && !full ? Math.round(h / 24) + 'd' : span < 8 * HOUR ? +h.toFixed(1) + 'h' : Math.round(h) + 'h');
   }
-  const d = new Date(t), day = MON[d.getMonth()] + ' ' + two(d.getDate()), hr = two(d.getHours()) + ':00';
+  const d = new Date(t), day = MON[d.getMonth()] + ' ' + two(d.getDate()), hr = two(d.getHours()) + ':' + two(d.getMinutes());
   return full ? day + ' · ' + hr : w.t1 - w.t0 <= 48 * HOUR ? hr : day;
 }
 
