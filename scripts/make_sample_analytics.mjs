@@ -1,5 +1,5 @@
-// Writes data/analytics.sample.json: realistic fake numbers in the analytics schema (v1), used by /lab/
-// until the collector's data/analytics.json exists. Usage: node scripts/make_sample_analytics.mjs
+// Writes data/analytics.sample.json: realistic fake numbers in the analytics schema (v1), which /lab/?sample
+// loads for checking the design at full scale. Usage: node scripts/make_sample_analytics.mjs
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 

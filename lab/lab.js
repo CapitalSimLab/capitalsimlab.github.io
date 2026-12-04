@@ -1,8 +1,7 @@
 // Capital Sim Lab analytics: every number is DOM text, everything that glows is one WebGL point cloud.
 // Data: analytics.json (schema v1) on this repository's `data` branch, which the collector overwrites every few
-// minutes. It is read from there, not from the site, so a new snapshot never redeploys the site. ../data/analytics.json
-// is the older location and the fallback. ?sample loads the generated full-scale sample instead, for checking the
-// design; missing data is shown as missing.
+// minutes. It is read from there, not from the site, so a new snapshot never redeploys the site. ?sample loads the
+// generated full-scale sample instead, for checking the design; missing data is shown as missing.
 const HOUR = 3600e3, COLS = 512, NP = 5, NB = 8;
 const METRICS = ['views', 'likes', 'comments', 'shares', 'follows', 'engagement'];
 const TINT = { youtube: [1, 0.7, 0.28], tiktok: [0.953, 0.918, 0.847], instagram: [1, 0.42, 0.17], facebook: [0.72, 0.52, 0.31], x: [0.6, 0.59, 0.56] };
@@ -14,7 +13,7 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const DEBUG = /[?&]debug/.test(location.search);
 const SAMPLE = /[?&]sample/.test(location.search);
 const SOURCES = SAMPLE ? ['../data/analytics.sample.json']
-  : ['https://raw.githubusercontent.com/CapitalSimLab/capitalsimlab.github.io/data/analytics.json', '../data/analytics.json'];
+  : ['https://raw.githubusercontent.com/CapitalSimLab/capitalsimlab.github.io/data/analytics.json'];
 
 const state = { metric: 'views', range: null, mode: 'total', video: null, iso: null, hover: null, scan: null };
 let D = null, step = HOUR, hoursT = [], latest = 0, plats = [], cache = new Map(), vids = [], median = 0, sample = false;
