@@ -34,17 +34,17 @@ void main(){
   float fade = tier == 0 ? 1.0 : (tier == 1 ? uFade1 : uFade2);
   vec3 p = uMin + position * uSize;
   // electric arc: a thin jagged bolt that re-strikes many times a second as it travels down,
-  // with a short fork that leaves it at a random point
+  // spanning the full width, now and then with a short fork
   float sA = floor(uTime * 12.0) * 7.31, sB = floor(uTime * 30.0) * 3.17;
-  float jag = 0.21 * zig(p.x * 3.3 + sA) + 0.075 * zig(p.x * 10.0 + sB) + 0.022 * zig(p.x * 33.0 + sB * 1.7);
+  float jag = 0.15 * zig(p.x * 3.3 + sA) + 0.075 * zig(p.x * 10.0 + sB) + 0.022 * zig(p.x * 33.0 + sB * 1.7);
   float dA = p.y - uScan - jag;
   float x0 = (hash(sA + 5.0) - 0.5) * 0.9, side = hash(sA + 8.0) < 0.5 ? -1.0 : 1.0;
   float run = (p.x - x0) * side;
   float dB = dA + (hash(sA + 3.0) < 0.5 ? -1.0 : 1.0) * run * 0.55 - 0.05 * zig(p.x * 19.0 + sB + 40.0) * smoothstep(0.0, 0.1, run);
-  float flick = 0.5 + 0.5 * hash(sB);
-  float arc = exp(-pow(dA / 0.0045, 2.0)) * flick;
-  arc += 0.7 * exp(-pow(dB / 0.0034, 2.0)) * step(0.0, run) * (1.0 - smoothstep(0.2, 0.42, run)) * flick;
-  float scan = 0.07 * exp(-pow(dA / 0.03, 2.0)) * flick;
+  float flick = 0.65 + 0.35 * hash(sB);
+  float arc = exp(-pow(dA / 0.004, 2.0)) * flick;
+  arc += 0.6 * exp(-pow(dB / 0.003, 2.0)) * step(0.0, run) * (1.0 - smoothstep(0.1, 0.24, run)) * flick * step(0.6, hash(sA + 2.0));
+  float scan = 0.0;
   arc = min(1.0, arc);
   p += uMotion * 0.0022 * vec3(sin(uTime * 0.9 + h1 * 40.0), cos(uTime * 0.8 + h2 * 40.0), sin(uTime * 0.7 + h3 * 40.0));
   float k = clamp(uIntro * 1.6 - h3 * 0.6, 0.0, 1.0);
@@ -70,15 +70,15 @@ void main(){
   float a = uAlpha / (coc * coc);
   float b = aB * (0.86 + 0.14 * uMotion * sin(uTime * 1.6 + h1 * 6.283));
   b *= 1.0 + scan * 1.5;
-  b = mix(b, 1.15, arc);
-  px *= 1.0 + 0.25 * arc;
+  b = mix(b, 0.95, arc);
+  px *= 1.0 + 0.15 * arc;
   b += fall * 0.25;
   vec3 col = vec3(0.953, 0.918, 0.847);
   if (kind == 2) { col = vec3(1.0, 0.702, 0.278); b = 0.22 + 0.75 * b; px *= 1.2; }
   else if (kind == 3) { col = vec3(1.0, 0.78, 0.45); b = min(1.1, b * 1.5); }
   else if (kind == 4) { col = vec3(1.0, 0.76, 0.40); b *= 0.8; }
   else if (kind == 5) { col = vec3(1.0, 0.62, 0.22); px *= 30.0 / uDensity; a = 0.0045 * (0.8 + 0.2 * sin(uTime * 0.8 + h1 * 6.283) * uMotion) + scan * 0.004; b = 1.0; }
-  if (kind != 5) { col = mix(col, vec3(0.66, 0.82, 1.0), arc); a = mix(a, max(a, 0.8), arc); }
+  if (kind != 5) { col = mix(col, vec3(0.66, 0.82, 1.0), arc); a = mix(a, max(a, 0.65), arc); }
   if (px < 1.0) { a *= px; px = 1.0; }
   gl_PointSize = px;
   vColor = col * b;
@@ -467,9 +467,9 @@ async function start() {
 
     // electric arc sweep
     if (motion) {
-      const period = 7;
+      const period = 10;
       const ph = (time % period) / period;
-      vu.uScan.value = ph < 0.36 ? 1.2 - (ph / 0.36) * 2.5 - HEAD[1] : -9;
+      vu.uScan.value = ph < 0.26 ? 1.2 - (ph / 0.26) * 2.5 - HEAD[1] : -9;
     } else vu.uScan.value = -9;
 
     // ring
