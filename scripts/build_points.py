@@ -4,8 +4,8 @@ Usage:
     python scripts/build_points.py <work_dir> [--out data] [--preview preview.png]
 
 <work_dir> holds rgb.png, alpha.png and depth.png from prep_source.py (kept outside this repository).
-Writes data/vector-{0,1,2}.bin (60k + 90k + 200k points: the three density tiers are prefixes of one
-shuffled sample), data/logos.bin (six logos, 8k points each, from scripts/logos.json) and data/manifest.json.
+Writes data/vector-{0,1,2}.bin (90k + 160k + 300k points: the three density tiers are prefixes of one
+shuffled sample), data/logos.bin (six logos, 12k points each, from scripts/logos.json) and data/manifest.json.
 
 Binary layout, planar and little-endian: N*3 uint16 positions, N uint8 brightness, N uint8 flags.
 Vector flags: bits 0-1 chunk, bits 2-4 kind (0 body, 1 hair, 2 lens, 3 frame, 4 pin, 5 lens glow).
@@ -21,8 +21,8 @@ from PIL import Image, ImageDraw
 
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHUNKS = [60_000, 90_000, 200_000]
-LOGO_POINTS = 8_000
+CHUNKS = [90_000, 160_000, 300_000]
+LOGO_POINTS = 12_000
 Z_SCALE = 0.6
 
 # Hand-placed regions on the source portrait, in fractions of image width (x) and height (y).

@@ -198,8 +198,11 @@ function pickTier(gl) {
   const mem = navigator.deviceMemory || 8;
   const cores = navigator.hardwareConcurrency || 8;
   const phone = coarse || Math.min(screen.width, screen.height) < 600;
-  if (soft || mem <= 2 || cores <= 2) return 0;
-  if (phone) return mem <= 4 || cores <= 4 ? 0 : 1;
+  // Phones start at the full tier too: iOS reports neither memory nor a GPU name and under-reports cores,
+  // so the frame-time check below is what steps a slow phone down.
+  if (soft || mem <= 2) return 0;
+  if (phone) return mem <= 4 ? 1 : 2;
+  if (cores <= 2) return 0;
   return mem <= 4 && cores <= 4 ? 1 : 2;
 }
 
@@ -225,7 +228,8 @@ async function start() {
   const total = V.chunks.reduce((s, c) => s + c.count, 0);
   const forced = /[?&]tier=([0-2])/.exec(location.search); // for testing a tier by hand
   let tier = Math.min(forced ? +forced[1] : pickTier(gl), V.chunks.length - 1);
-  let dprCap = tier === 2 ? 2 : 1.5;
+  let dprCap = tier === 0 ? 1.5 : 2;
+  let drops = 0;
 
   // ---- Vector
   const pos = new Uint16Array(total * 3), bri = new Uint8Array(total), flg = new Uint8Array(total);
@@ -299,10 +303,10 @@ async function start() {
     renderer.setSize(W, H, false);
     const aspect = W / H;
     const portrait = aspect < 0.9;
-    ringR = portrait ? 0.66 : 1.02;
-    logoScale = portrait ? 0.1 : 0.125;
+    ringR = portrait ? 0.57 : 1.02;
+    logoScale = portrait ? 0.095 : 0.125;
     tiltX = portrait ? 1.1 : 0.62;
-    const visH = Math.max(2.3, 1.72 / aspect, (2 * ringR + 4.2 * logoScale) / aspect);
+    const visH = Math.max(2.3, (portrait ? 1.54 : 1.72) / aspect, (2 * ringR + 4.2 * logoScale) / aspect);
     const dist = visH / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.aspect = aspect;
     camera.position.set(0, 0, dist);
@@ -319,11 +323,11 @@ async function start() {
     sizes();
   }
   function sizes() {
-    vu.uPx.value = Math.max(1.05 * dpr, pxUnit * 0.0029);
-    lu.uPx.value = Math.max(1.2 * dpr, pxUnit * 0.0036);
+    vu.uPx.value = Math.max(0.8 * dpr, pxUnit * 0.0025);
+    lu.uPx.value = Math.max(0.9 * dpr, pxUnit * 0.0032);
     du.uPx.value = Math.max(1.4 * dpr, pxUnit * 0.0045);
     const ls = logoScale * pxUnit;
-    lu.uAlpha.value = Math.min(0.9, (5.0 * ls * ls) / (8000 * lu.uPx.value * lu.uPx.value));
+    lu.uAlpha.value = Math.min(0.9, (5.0 * ls * ls) / ((L.count / N_LOGOS) * lu.uPx.value * lu.uPx.value));
   }
   layout();
   addEventListener('resize', layout);
@@ -394,7 +398,7 @@ async function start() {
     a.addEventListener('blur', () => { if (focused === i) focused = -1; });
   });
 
-  // ---- tiers: the 60k chunk is on screen first, the rest fades in behind it
+  // ---- tiers: the first chunk is on screen first, the rest fades in behind it
   const fades = [1, 0, 0];
   const want = [1, 0, 0];
   (async () => {
@@ -509,9 +513,12 @@ async function start() {
       slow += ((rawDt > 26 ? 1 : 0) - slow) * 0.02;
       if (!forced && frames > 150 && slow > 0.6) {
         frames = 0; slow = 0;
-        if (dprCap > 1) { dprCap = Math.max(1, dprCap - 0.5); layout(); }
+        // step down: sharpness a little, then points, then sharpness again, then the dust
+        drops++;
+        if (drops === 1 && dprCap > 1.5) { dprCap = 1.5; layout(); }
         else if (tier > 0) { want[tier] = 0; tier--; }
-        else if (dust.visible) { scene.remove(dust); }
+        else if (dprCap > 1) { dprCap = 1; layout(); }
+        else scene.remove(dust);
       }
     }
   }
