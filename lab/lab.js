@@ -12,7 +12,7 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const DEBUG = /[?&]debug/.test(location.search);
 const SAMPLE = /[?&]sample/.test(location.search);
 
-const state = { metric: 'views', range: 168, mode: 'total', video: null, iso: null, hover: null, scan: null };
+const state = { metric: 'views', range: null, mode: 'total', video: null, iso: null, hover: null, scan: null };
 let D = null, step = HOUR, hoursT = [], latest = 0, plats = [], cache = new Map(), vids = [], median = 0, sample = false;
 let cols = null; // what the chart shows now: {w, raw[p], ok[p], end[p], top}
 
@@ -33,6 +33,8 @@ async function load() {
   step = (D.step_minutes > 0 ? D.step_minutes : 60) * 60e3;
   hoursT = D.hours.map((h) => Date.parse(h));
   latest = hoursT[hoursT.length - 1];
+  // until there is a day of history the chart opens on all of it, so the first lines fill the width
+  if (state.range == null) state.range = latest - hoursT[0] < 24 * HOUR ? 0 : 168;
   plats = (D.platforms || []).filter((p) => TINT[p]).slice(0, NP);
   cache = new Map();
   if (state.video && !(D.videos || []).some((v) => v.id === state.video)) state.video = null;
@@ -98,7 +100,7 @@ function win() {
     return { t0, t1: Math.max(t1, t0 + HOUR), abs: true, rel: true };
   }
   // a range longer than the history keeps its full width: the data sits at the right edge, the rest stays empty
-  const t0 = state.range ? latest - state.range * HOUR : Math.min(hoursT[0], latest - 24 * HOUR);
+  const t0 = state.range ? latest - state.range * HOUR : Math.min(hoursT[0], latest - step); // "all" fits the history exactly
   return { t0, t1: latest, abs: !state.range, rel: false };
 }
 // engagement is a lifetime ratio within the scope, in percent
@@ -241,7 +243,7 @@ function fmtTime(t, w, full) {
     const h = (t - w.t0) / HOUR, span = w.t1 - w.t0;
     return '+' + (span > 72 * HOUR && !full ? Math.round(h / 24) + 'd' : span < 8 * HOUR ? +h.toFixed(1) + 'h' : Math.round(h) + 'h');
   }
-  const d = new Date(t), day = MON[d.getMonth()] + ' ' + two(d.getDate()), hr = two(d.getHours()) + ':' + two(d.getMinutes());
+  const d = new Date(t), day = MON[d.getMonth()] + ' ' + two(d.getDate()), hr = (d.getHours() % 12 || 12) + ':' + two(d.getMinutes()) + (d.getHours() < 12 ? 'am' : 'pm');
   return full ? day + ' · ' + hr : w.t1 - w.t0 <= 48 * HOUR ? hr : day;
 }
 
