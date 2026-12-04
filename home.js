@@ -175,13 +175,23 @@ void main(){
 
 function fail() {
   document.documentElement.classList.remove('gl');
+  document.documentElement.classList.add('nogl');
 }
 
-async function bin(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(url);
-  return r.arrayBuffer();
+// a slow or flaky connection gets three tries before the page gives up on a file
+async function get(url, as) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(url);
+      return await r[as]();
+    } catch (e) {
+      if (i === 2) throw e;
+      await new Promise((ok) => setTimeout(ok, 700 * (i + 1)));
+    }
+  }
 }
+const bin = (url) => get(url, 'arrayBuffer');
 
 // planar file: N*3 uint16 positions, N uint8 brightness, N uint8 flags
 function split(buf, n) {
@@ -220,11 +230,15 @@ async function start() {
   document.documentElement.classList.add('gl');
   renderer.setClearColor(0x000000, 1);
 
+  // Vector's first points are all the scene waits for; the logos join when their file lands
   let manifest, first, logoBuf;
   try {
-    manifest = await (await fetch('data/manifest.json')).json();
-    [first, logoBuf] = await Promise.all([bin('data/' + manifest.vector.chunks[0].file), bin('data/' + manifest.logos.file)]);
+    manifest = await get('data/manifest.json', 'json');
+    logoBuf = bin('data/' + manifest.logos.file);
+    logoBuf.catch(() => {});
+    first = await bin('data/' + manifest.vector.chunks[0].file);
   } catch (e) { return fail(); }
+  document.documentElement.classList.add('ready');
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
@@ -266,11 +280,6 @@ async function start() {
 
   // ---- logos
   const L = manifest.logos;
-  const ls = split(logoBuf, L.count);
-  const lgeo = new THREE.BufferGeometry();
-  lgeo.setAttribute('position', new THREE.BufferAttribute(ls.pos, 3, true));
-  lgeo.setAttribute('aB', new THREE.BufferAttribute(ls.b, 1, true));
-  lgeo.setAttribute('aF', new THREE.BufferAttribute(ls.f, 1, false));
   const hover = new Float32Array(N_LOGOS);
   const tilt = new THREE.Matrix3();
   const lu = {
@@ -278,9 +287,18 @@ async function start() {
     uMotion: vu.uMotion, uFocus: vu.uFocus, uAlpha: { value: 0.75 }, uIntro: { value: 0 }, uHover: { value: hover },
     uCenter: { value: new THREE.Vector3(...L.center) }, uTilt: { value: tilt },
   };
-  const logos = new THREE.Points(lgeo, new THREE.ShaderMaterial({ uniforms: lu, vertexShader: LOGO_VS, fragmentShader: POINT_FS, ...blend }));
-  logos.frustumCulled = false;
-  scene.add(logos);
+  let logoT = -1; // when the logos arrived, on the scene's clock
+  logoBuf.then((buf) => {
+    const ls = split(buf, L.count);
+    const lgeo = new THREE.BufferGeometry();
+    lgeo.setAttribute('position', new THREE.BufferAttribute(ls.pos, 3, true));
+    lgeo.setAttribute('aB', new THREE.BufferAttribute(ls.b, 1, true));
+    lgeo.setAttribute('aF', new THREE.BufferAttribute(ls.f, 1, false));
+    const logos = new THREE.Points(lgeo, new THREE.ShaderMaterial({ uniforms: lu, vertexShader: LOGO_VS, fragmentShader: POINT_FS, ...blend }));
+    logos.frustumCulled = false;
+    scene.add(logos);
+    logoT = time;
+  }).catch(() => {});
 
   // ---- dust
   const DUST = 20000;
@@ -457,7 +475,7 @@ async function start() {
       if (was > 0 && intro === 0) location.assign('lab/');
     } else intro = Math.min(1, intro + dt / (motion ? 2.6 : 0.6));
     vu.uIntro.value = intro;
-    lu.uIntro.value = Math.max(0, Math.min(1, intro * 1.4 - 0.4));
+    lu.uIntro.value = logoT < 0 ? 0 : Math.max(0, Math.min(1, intro * 1.4 - 0.4, (time - logoT) / (motion ? 1.6 : 0.4)));
     dust.visible = motion === 1;
     du.uAlpha.value = 0.5 * intro;
 

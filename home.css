@@ -11,6 +11,11 @@ body{display:flex;align-items:center;justify-content:center;-webkit-tap-highligh
 #privacy svg{display:block;width:100%;height:100%;fill:#f3ead8}
 #privacy:hover,#privacy:focus-visible{opacity:.85}
 
+/* While the scene loads the links stay hidden behind a small pulse; they show only if it cannot run. */
+.js:not(.gl):not(.nogl) #links{visibility:hidden}
+.js:not(.ready):not(.nogl) body:before{content:"";position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;background:#ffb347;box-shadow:0 0 12px 2px rgba(255,179,71,.7);animation:wait 1.6s ease-in-out infinite}
+@keyframes wait{50%{opacity:.25;transform:scale(.7)}}
+
 /* WebGL running: the links become invisible hit targets that follow the orbiting logos. */
 .gl #scene{display:block}
 .gl body{display:block;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
