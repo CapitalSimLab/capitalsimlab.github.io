@@ -28,9 +28,11 @@ Z_SCALE = 0.6
 # Hand-placed regions on the source portrait, in fractions of image width (x) and height (y).
 LENSES = [  # cx, cy, rx (of width), ry (of width), rotation in degrees
     (0.4335, 0.4035, 0.0760, 0.0440, 4.5),
-    (0.6300, 0.4225, 0.0715, 0.0430, 4.5),
+    (0.6290, 0.4170, 0.0705, 0.0425, 4.5),
 ]
-HINGES = [(0.318, 0.357, 0.365, 0.400), (0.697, 0.388, 0.735, 0.425), (0.500, 0.385, 0.565, 0.415)]
+HINGES = [(0.320, 0.358, 0.360, 0.397), (0.695, 0.390, 0.730, 0.424)]
+BRIDGE = (0.500, 0.385, 0.565, 0.415)
+TEMPLES = [((0.326, 0.377), (0.282, 0.385)), ((0.725, 0.407), (0.760, 0.414))]  # hinge -> over the ear
 PIN = (0.815, 0.912, 0.985, 0.972)
 MOUTH = (0.42, 0.545, 0.60, 0.605)
 BODY = [  # face, ears, neck and everything below the shoulders; foreground outside it is hair
@@ -101,10 +103,10 @@ def build_vector(work, rng):
     for ln in LENSES:
         f = lens_field((h, w), ln)
         lens |= f < 0.97
-        frame |= (f >= 0.97) & (f < 1.13)
-    bright = lum > 0.52
+        frame |= (f >= 0.97) & (f < 1.08)
     for b in HINGES:
-        frame |= box_mask((h, w), b) & bright & ~lens
+        frame |= box_mask((h, w), b) & (lum > 0.35) & ~lens
+    frame |= box_mask((h, w), BRIDGE) & (lum > 0.52) & ~lens
     pin = box_mask((h, w), PIN) & (lum > 0.30)
     mouth = box_mask((h, w), MOUTH)
     poly = Image.new("L", (w, h), 0)
@@ -166,6 +168,27 @@ def build_vector(work, rng):
     z[kind == 3] += 0.012  # frames sit just proud of the face
 
     # lens glow: a few large soft sprites, drawn by the same shader
+    # temple arms: the portrait only shows the hinges, so run each arm back from its hinge to the ear,
+    # receding and fading out, so it slips into the hair instead of stopping at it
+    def world(u, v):
+        dz = (np.clip((depth[int(v * h), int(u * w)] - lo) / (hi - lo), 0, 1) - 0.5) * Z_SCALE
+        return np.array([(u * w - w / 2) / (h / 2), (h / 2 - v * h) / (h / 2), dz])
+
+    ends = np.cumsum(CHUNKS)
+    for end, c in zip(ends, CHUNKS):
+        m = c // 180
+        for s, (hinge, ear) in enumerate(TEMPLES):
+            sl = slice(end - m * (s + 1), end - m * s)
+            p0, p1 = world(*hinge), world(*ear)
+            p1[2] = min(p1[2], p0[2]) - 0.16
+            t = rng.random(m) ** 0.85
+            half = 0.026 * (1 - t) + 0.006
+            x[sl] = p0[0] + (p1[0] - p0[0]) * t + rng.normal(0, 0.0012, m)
+            y[sl] = p0[1] + (p1[1] - p0[1]) * t + np.where(rng.random(m) < 0.7, rng.choice([-1.0, 1.0], m), rng.uniform(-1, 1, m)) * half
+            z[sl] = p0[2] + (p1[2] - p0[2]) * t
+            b[sl] = 0.7 * (1 - t) ** 1.6
+            kind[sl] = 3
+
     li = np.flatnonzero(kind[:CHUNKS[0]] == 2)
     kind[li[:: max(1, len(li) // 120)][:120]] = 5
 
