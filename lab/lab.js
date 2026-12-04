@@ -13,7 +13,7 @@ const DEBUG = /[?&]debug/.test(location.search);
 const SAMPLE = /[?&]sample/.test(location.search);
 
 const state = { metric: 'views', range: 168, mode: 'total', video: null, iso: null, hover: null, scan: null };
-let D = null, hoursT = [], latest = 0, plats = [], cache = new Map(), vids = [], median = 0, sample = false;
+let D = null, step = HOUR, hoursT = [], latest = 0, plats = [], cache = new Map(), vids = [], median = 0, sample = false;
 let cols = null; // what the chart shows now: {w, raw[p], ok[p], end[p], top}
 
 // ---------------------------------------------------------------- data
@@ -30,6 +30,7 @@ async function load() {
   catch (e) { if (!D) note('waiting for data'); return; }
   D = j; sample = SAMPLE;
   note(sample ? 'sample' : '');
+  step = (D.step_minutes > 0 ? D.step_minutes : 60) * 60e3;
   hoursT = D.hours.map((h) => Date.parse(h));
   latest = hoursT[hoursT.length - 1];
   plats = (D.platforms || []).filter((p) => TINT[p]).slice(0, NP);
@@ -194,7 +195,7 @@ function niceTop(m) {
 }
 function build() {
   const w = win(), m = state.metric, per = state.mode === 'rate' && m !== 'engagement';
-  const span = w.t1 - w.t0, width = Math.max(HOUR, (2 * span) / (COLS - 1));
+  const span = w.t1 - w.t0, width = Math.max(step, (2 * span) / (COLS - 1));
   const raw = [], ok = [], end = [];
   let max = 0;
   for (let i = 0; i < NP; i++) {
@@ -210,7 +211,7 @@ function build() {
     }
     raw.push(r); ok.push(o); end.push(e);
   }
-  cols = { w, raw, ok, end, top: niceTop(Math.max(max, m === 'engagement' ? 1 : 4)), per };
+  cols = { w, raw, ok, end, width, top: m === 'engagement' ? niceTop(Math.max(max, 1)) : max <= 4 ? 4 : max <= 8 ? 8 : niceTop(max), per };
 }
 
 // ---------------------------------------------------------------- text
@@ -363,7 +364,7 @@ function refresh(moved) {
     t.b.setAttribute('aria-pressed', String(sel));
     const scanned = sel && scanning;
     let x;
-    if (scanned) x = k === 'engagement' ? engAll(tScan) : sum(plats, (p) => (cols.per ? rate(p, k, tScan, HOUR) : val(p, k, tScan, w)));
+    if (scanned) x = k === 'engagement' ? engAll(tScan) : sum(plats, (p) => (cols.per ? rate(p, k, tScan, cols.width) : val(p, k, tScan, w)));
     else x = k === 'engagement' ? engAll(w.t1) : sum(plats, (p) => endVal(p, k, w));
     t.n.classList.toggle('scan', scanned);
     setNum(t.n, x, fmtFor(k), scanned || t.n._scan);
@@ -387,7 +388,7 @@ function refresh(moved) {
   dom.vid.forEach((r) => r.b.setAttribute('aria-pressed', String(state.video === r.id)));
   const sl = $('#scanl');
   sl.classList.toggle('show', scanning);
-  if (scanning) sl.textContent = fmtTime(Math.round(tScan / HOUR) * HOUR, w, true);
+  if (scanning) sl.textContent = fmtTime(Math.round(tScan / step) * step, w, true);
 
   if (moved) {
     dom.yl.forEach((s, i) => { s.textContent = fmtTick((cols.top * (i + 1)) / 4, m); });
