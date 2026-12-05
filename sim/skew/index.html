@@ -20,7 +20,7 @@
 <link rel="modulepreload" href="../common.js">
 <script>
 // count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
-(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", nl: "newsletter" };
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
   window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
   if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
 </script>
@@ -88,7 +88,7 @@
 <footer>
 <span>sources · black &amp; scholes (1973), journal of political economy 81(3) · cboe insights</span>
 <span>simulated s&amp;p 500-style months with deliberately exaggerated crash days · strikes 4,150 and 4,575 around 4,360</span>
-<span>the short · <a href="https://youtube.com/shorts/Q5expQXxNGU" target="_blank" rel="noopener">youtube</a> · <a href="https://tiktok.com/@capitalsimlab/video/7715496165302701325" target="_blank" rel="noopener">tiktok</a> · <a href="https://www.instagram.com/reel/DgiPQy2pdFX/" target="_blank" rel="noopener">instagram</a> · <a href="https://www.facebook.com/reel/3752876994863329/" target="_blank" rel="noopener">facebook</a> · <a href="https://x.com/capitalsimlab/status/2128899214545490005" target="_blank" rel="noopener">x</a></span>
+<span>the short · <a href="https://youtube.com/shorts/Q5expQXxNGU" target="_blank" rel="noopener">youtube</a> · <a href="https://tiktok.com/@capitalsimlab/video/7715496165302701325" target="_blank" rel="noopener">tiktok</a> · <a href="https://www.instagram.com/reel/DgiPQy2pdFX/" target="_blank" rel="noopener">instagram</a> · <a href="https://www.facebook.com/reel/3752876994863329/" target="_blank" rel="noopener">facebook</a> · <a href="https://x.com/capitalsimlab/status/2128899214545490005" target="_blank" rel="noopener">x</a> · <a href="https://www.linkedin.com/feed/update/urn:li:ugcPost:7535068607136067584/" target="_blank" rel="noopener">linkedin</a></span>
 <span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
 </footer>
 </div></aside>

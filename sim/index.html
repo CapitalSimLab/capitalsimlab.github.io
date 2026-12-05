@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="sim.css">
 <script>
 // count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
-(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", nl: "newsletter" };
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
   window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
   if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
 </script>

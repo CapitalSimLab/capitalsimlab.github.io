@@ -10,13 +10,14 @@ const end = Date.parse('2026-12-04T18:00:00Z');
 const N = 30 * 24 + 1;
 const hours = Array.from({ length: N }, (_, i) => new Date(end - (N - 1 - i) * HOUR).toISOString().replace('.000Z', 'Z'));
 
-const platforms = ['youtube', 'tiktok', 'instagram', 'facebook', 'x'];
+const platforms = ['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'linkedin'];
 const available = {
   youtube: ['views', 'likes', 'comments', 'shares', 'follows'],
   tiktok: ['views', 'likes', 'comments', 'shares', 'follows'],
   instagram: ['views', 'likes', 'comments', 'shares', 'follows'],
   facebook: ['views', 'likes', 'comments', 'shares', 'follows'],
   x: ['follows'],
+  linkedin: ['views', 'likes', 'comments', 'shares'],
 };
 // reach per video, hours after the first post that each platform goes up, and how fast views arrive
 const shape = {
@@ -25,6 +26,7 @@ const shape = {
   instagram: { reach: 3600, lag: 2, tau: 16, like: 0.064, comment: 0.005, share: 0.014, base: 190, follow: 0.005 },
   facebook: { reach: 1300, lag: 3, tau: 22, like: 0.031, comment: 0.003, share: 0.006, base: 85, follow: 0.002 },
   x: { reach: 0, lag: 0, tau: 1, like: 0, comment: 0, share: 0, base: 140, follow: 0 },
+  linkedin: { reach: 900, lag: 9, tau: 20, like: 0.04, comment: 0.004, share: 0.006, base: 60, follow: 0 },
 };
 const posts = [
   ['monte_carlo_var', 'monte carlo var', 27.3, 0.7],

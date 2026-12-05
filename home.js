@@ -1,4 +1,4 @@
-// Capital Sim Lab home: Vector as a point cloud; the sims link (amber) and six profile links orbit his head.
+// Capital Sim Lab home: Vector as a point cloud; the sims link (amber) and seven profile links orbit his head.
 // All animation runs in the shaders below; the CPU only eases a handful of uniforms.
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 

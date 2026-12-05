@@ -2,9 +2,9 @@
 // Data: analytics.json (schema v1) on this repository's `data` branch, which the collector overwrites every few
 // minutes. It is read from there, not from the site, so a new snapshot never redeploys the site. ?sample loads the
 // generated full-scale sample instead, for checking the design; missing data is shown as missing.
-const HOUR = 3600e3, COLS = 512, NP = 5, NB = 8;
+const HOUR = 3600e3, COLS = 512, NP = 6, NB = 8;
 const METRICS = ['views', 'likes', 'comments', 'shares', 'follows', 'engagement'];
-const TINT = { youtube: [1, 0.7, 0.28], tiktok: [0.953, 0.918, 0.847], instagram: [1, 0.42, 0.17], facebook: [0.72, 0.52, 0.31], x: [0.6, 0.59, 0.56] };
+const TINT = { youtube: [1, 0.7, 0.28], tiktok: [0.953, 0.918, 0.847], instagram: [1, 0.42, 0.17], facebook: [0.72, 0.52, 0.31], x: [0.6, 0.59, 0.56], linkedin: [0.86, 0.79, 0.6] };
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
