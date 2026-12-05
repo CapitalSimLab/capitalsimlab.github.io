@@ -26,21 +26,16 @@
 </script>
 <script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
-<body>
+<body class="sim">
 <canvas id="dust" aria-hidden="true"></canvas>
 <noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="skew.py" style="color:#ffb347">skew.py</a></p></noscript>
 <main>
-<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sim 001</a><a id="watch" href="https://youtube.com/shorts/Q5expQXxNGU" target="_blank" rel="noopener">watch ↗</a></header>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sim 001</a><button id="more-open" aria-haspopup="dialog">one sim a week →</button><a id="watch" href="https://youtube.com/shorts/Q5expQXxNGU" target="_blank" rel="noopener">watch ↗</a></header>
+<div id="left">
 <div id="head">
 <h1>black-scholes skew</h1>
 <p id="thesis">one volatility cannot price every strike</p>
 </div>
-
-<section id="predict">
-<div class="mic">before you touch anything</div>
-<p class="say">Make crash days <b>twice as likely</b>. What happens to the volatility a put 5% below the index needs?</p>
-<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
-</section>
 
 <section id="plots">
 <div id="kpis">
@@ -48,32 +43,43 @@
 <div class="kpi"><span class="mic">call · 5% above</span><span class="n" id="k-call"></span><span class="r" id="r-call"></span></div>
 <div class="kpi hot"><span class="mic">the skew</span><span class="n" id="k-skew"></span><span class="r" id="r-skew"></span></div>
 </div>
-<div class="plot" id="iv" style="margin-top:30px"><div class="mic">implied volatility by strike</div><div class="cv"><canvas></canvas>
+<div class="pane"><div class="plot" id="iv"><div class="mic">implied volatility by strike</div><div class="cv"><canvas></canvas>
 <span class="tag t-ember" id="t-put">put</span><span class="tag" id="t-call">call</span><span class="tag t-blue" id="t-one">one volatility</span><span class="tag t-dim" id="t-vid">the video</span>
 <div id="iv-y"></div></div></div>
-<div class="xl"><span>4,000</span><span>4,200</span><span>4,400</span><span>4,600</span><span>4,800</span></div>
-<div class="plot" id="hist" style="margin-top:34px"><div class="mic">200,000 simulated months · where the index ends</div><div class="cv"><canvas></canvas>
+<div class="xl"><span>4,000</span><span>4,200</span><span>4,400</span><span>4,600</span><span>4,800</span></div></div>
+<div class="pane"><div class="plot" id="hist"><div class="mic">where 200,000 simulated months end</div><div class="cv"><canvas></canvas>
 <span class="tag t-ember" id="t-crash">months with a crash day</span><span class="tag t-dim" id="t-lens">left tail ×12</span></div></div>
-<div class="xl"><span>3,200</span><span>3,625</span><span>4,050</span><span>4,475</span><span>4,900</span></div>
+<div class="xl"><span>3,200</span><span>3,625</span><span>4,050</span><span>4,475</span><span>4,900</span></div></div>
 </section>
 
 <section id="knobs">
 <div class="mic">now move something</div>
 <label class="knob" id="kn-odds"><span class="mic">a crash day comes</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How often a crash day comes"></label>
 <label class="knob" id="kn-size"><span class="mic">a crash day takes</span><span class="v"></span><input type="range" min="5" max="25" step="0.5" aria-label="Size of a crash day"></label>
-<label class="knob" id="kn-vol"><span class="mic">calm-market volatility</span><span class="v"></span><input type="range" min="5" max="15" step="0.25" aria-label="Volatility without crashes"></label>
+<label class="knob" id="kn-vol"><span class="mic">calm volatility</span><span class="v"></span><input type="range" min="5" max="15" step="0.25" aria-label="Volatility without crashes"></label>
 <button id="reset">back to the video's values</button>
 <p class="say" id="verdict"></p>
 </section>
+</div>
 
-<section>
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Make crash days <b>twice as likely</b>. What happens to the volatility a put 5% below the index needs?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
 <div class="mic">skew.py · the 14 lines behind every number</div>
 <ol id="code"></ol>
 <div id="out">out <span id="o1"></span> <span id="o2"></span><small>200k months here · 2m in the video</small></div>
 <div class="take"><a href="skew.py" download>skew.py<span>↓</span></a><a href="skew.ipynb" download>skew.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/skew/skew.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
 </section>
+</div>
 
-<section>
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
 <div class="mic">one new sim a week, with its code</div>
 <form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="skew"><button>send →</button></form>
 <p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
@@ -85,6 +91,8 @@
 <span>the short · <a href="https://youtube.com/shorts/Q5expQXxNGU" target="_blank" rel="noopener">youtube</a> · <a href="https://tiktok.com/@capitalsimlab/video/7715496165302701325" target="_blank" rel="noopener">tiktok</a> · <a href="https://www.instagram.com/reel/DgiPQy2pdFX/" target="_blank" rel="noopener">instagram</a> · <a href="https://www.facebook.com/reel/3752876994863329/" target="_blank" rel="noopener">facebook</a> · <a href="https://x.com/capitalsimlab/status/2128899214545490005" target="_blank" rel="noopener">x</a></span>
 <span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
 </footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
 </main>
 
 <script type="module" src="page.js"></script>

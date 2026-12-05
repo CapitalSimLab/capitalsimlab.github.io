@@ -105,7 +105,7 @@ footer{margin-top:60px;display:flex;flex-direction:column;gap:9px;font-size:10px
   main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 72px;padding:26px 40px 70px}
   #top,#head{grid-column:1/-1}
   #plots{grid-column:1;grid-row:3/span 8;position:sticky;top:26px;align-self:start}
-  main>section:not(#plots),footer{grid-column:2}
+  footer{grid-column:2}
   #iv canvas{height:330px}#hist canvas{height:260px}
   h1{font-size:40px}
 }
@@ -127,3 +127,65 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
 .row:hover .go{opacity:1;color:var(--amber)}
 .row:hover:after{background:linear-gradient(90deg,var(--amber),rgba(255,179,71,0));box-shadow:0 0 12px rgba(255,179,71,.7)}
 @media (min-width:980px){.hub main{display:block;max-width:640px}}
+
+/* ---- a sim page (body.sim). One DOM, two layouts: a scrolling page on phones and small windows, and on a full
+   desktop window a one-screen dashboard with nothing to scroll (the newsletter and the sources move to a popup). */
+.sim main{display:flex;flex-direction:column}
+#left,#side{display:contents}
+#top{order:0}#head{order:1}#predict{order:2}#plots{order:3}#knobs{order:4}#codes{order:5}#more{order:6}
+#iv{margin-top:30px}#hist{margin-top:34px}
+#more-open,#more-x,#foot{display:none}
+@media (min-width:980px){
+  .sim main{display:grid}
+  .sim section,#more{grid-column:2}
+  #plots{grid-column:1}
+}
+@media (min-width:1100px) and (min-height:620px){
+  html,.sim{height:100%;overflow:hidden}
+  .sim main{position:fixed;inset:0;max-width:1760px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(380px,32vw,520px);
+    gap:0 clamp(36px,4vw,72px);padding:18px clamp(28px,3vw,48px) 12px}
+  #top{grid-column:1/-1}
+  .sim section,#plots,#head{grid-column:auto;grid-row:auto;align-self:auto}
+  #left{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;grid-column:1;grid-row:2}
+  #side{display:flex;flex-direction:column;min-height:0;grid-column:2;grid-row:2}
+  .sim section{margin-top:clamp(14px,3.2vh,36px)}
+  #head{display:flex;align-items:baseline;gap:22px;margin-top:clamp(12px,3vh,34px);white-space:nowrap}
+  .sim h1{margin:0;font-size:clamp(24px,4.2vh,40px)}
+  #thesis{margin:0}
+  #plots{position:static;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.5fr) minmax(0,1fr);gap:clamp(12px,2.6vh,28px) clamp(28px,3vw,52px);min-height:0}
+  #kpis{grid-column:1/-1}
+  .kpi{gap:5px;padding:4px 0 9px}
+  .kpi .n{font-size:clamp(22px,4.4vh,34px)}
+  .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+  #iv,#hist{flex:1;display:flex;flex-direction:column;min-height:0;margin:0}
+  .pane .cv{flex:1;min-height:0}
+  #iv canvas,#hist canvas{position:absolute;inset:0;height:100%}
+  #knobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3vw,48px);margin-top:clamp(10px,2.4vh,26px)}
+  #knobs>.mic{grid-column:1/3;grid-row:1}
+  #reset{grid-column:3;grid-row:1;justify-self:end;margin:0}
+  .knob{grid-row:2;padding:9px 0 0}
+  .knob input{height:28px}
+  #verdict{grid-column:1/-1;grid-row:3;margin:2px 0 0;max-width:none;font-size:12.5px;line-height:1.5;height:3em;overflow:hidden}
+  #verdict:empty{display:block}
+  #predict{margin-top:clamp(12px,3vh,34px)}
+  #code{font-size:clamp(9.5px,min(1.55vh,.84vw),12.5px);line-height:1.7}
+  #foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:10px;letter-spacing:.14em}
+  #foot span{opacity:.36}
+  #foot button{opacity:.5;padding:4px 0;border-bottom:1px solid rgba(243,234,216,.25);transition:opacity .25s,color .25s,border-color .25s}
+  #foot button:hover{opacity:1;color:var(--amber);border-color:var(--amber)}
+  #more-open{display:block;margin-left:auto;color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.55);letter-spacing:.2em;transition:text-shadow .25s}
+  #more-open:hover{text-shadow:0 0 16px rgba(255,179,71,1)}
+  #watch{margin-left:14px}
+  /* the popup: a sheet of the night sky's own black with a hairline of amber, closed by ×, Esc or a click outside */
+  #more{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+  #more.open{opacity:1;visibility:visible}
+  #more .card{position:relative;width:min(560px,92vw);padding:34px 40px 30px;background:#000;
+    box-shadow:0 0 0 1px rgba(243,234,216,.1),0 0 90px rgba(255,179,71,.1);transform:translateY(10px);transition:transform .28s}
+  #more .card:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,var(--amber),rgba(255,179,71,0));box-shadow:0 0 12px rgba(255,179,71,.7)}
+  #more.open .card{transform:none}
+  #more section{margin-top:0}
+  #more footer{margin-top:34px}
+  #more-x{display:block;position:absolute;right:18px;top:12px;padding:10px;font-size:20px;line-height:1;opacity:.5;transition:opacity .25s,color .25s,text-shadow .25s}
+  #more-x:hover{opacity:1;color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.7)}
+}

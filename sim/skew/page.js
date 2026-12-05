@@ -96,7 +96,7 @@ const hs = (() => {
   const cx = new Float32Array(M), cy = new Float32Array(M), ca = new Float32Array(M), tx = new Float32Array(M), ty = new Float32Array(M), ta = new Float32Array(M);
   const rv = new Float32Array(M), rs = new Float32Array(M), rp = new Float32Array(M);
   for (let i = 0; i < M; i++) { rv[i] = rnd() ** .85; rs[i] = .55 + rnd() * .95; rp[i] = rnd() * 6.28; }
-  let W, Hh, first = true, lensX = 3975, cl = 3975, crashX = 3490, crashY = 0; const pad = { l: 0, r: 0, t: 26, b: 4 };
+  let W, Hh, first = true, lensX = 3975, cl = null, crashX = 3490, crashY = 0; const pad = { l: 0, r: 0, t: 26, b: 4 };
   const size = () => { const r = c.getBoundingClientRect(); W = r.width; Hh = r.height; c.width = W * dpr; c.height = Hh * dpr; target(); };
   const X = s => pad.l + (s - H.lo) / (H.hi - H.lo) * (W - pad.l - pad.r);
   function target() {
@@ -118,7 +118,7 @@ const hs = (() => {
   }
   function draw(t) {
     g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = "lighter";
-    cl += (X(lensX) - cl) * .16;
+    cl = cl === null ? X(lensX) : cl + (X(lensX) - cl) * .16;
     for (let y = pad.t - 8; y < Hh; y += 5) { g.fillStyle = "rgba(243,234,216,.2)"; g.fillRect(cl * dpr, y * dpr, dpr, dpr * 1.4); }
     g.fillStyle = "rgba(243,234,216,.2)"; g.fillRect(0, (Hh - 1) * dpr, c.width, dpr * .8);
     for (let i = 0; i < M; i++) {
@@ -144,7 +144,8 @@ function compute() { const same = Math.abs(k.size - VIDEO.size) < 1e-9 && Math.a
 function update() { compute(); hs.target(); labels(); numbers(); url(); }
 base = run(VIDEO); compute(); labels(); numbers();
 iv.size(); hs.size();
-addEventListener("resize", () => { iv.size(); hs.size(); });
+// the plots fill their panes on the one-screen layout, so they follow the pane, not only the window
+new ResizeObserver(() => { iv.size(); hs.size(); }).observe($("#iv .cv")); new ResizeObserver(() => hs.size()).observe($("#hist .cv"));
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const seen = new Map(), io = new IntersectionObserver(es => { for (const e of es) seen.set(e.target.id, e.isIntersecting); }, { rootMargin: "120px" });
 io.observe($("#iv")); io.observe($("#hist"));
@@ -157,3 +158,11 @@ $("#reset").addEventListener("click", () => { Object.assign(k, VIDEO); moved = f
 for (const b of document.querySelectorAll("#predict button")) b.addEventListener("click", () => {
   guess = b.dataset.g; for (const o of document.querySelectorAll("#predict button")) o.setAttribute("aria-pressed", o === b);
   numbers(); });
+
+// ---- on the one-screen layout the newsletter and the sources live in a popup
+{ const more = $("#more"); let from;
+  const show = on => { more.classList.toggle("open", on); if (on) { from = document.activeElement; setTimeout(() => $("#mail input").focus(), 60); } else if (from) from.focus(); };
+  for (const b of [$("#more-open"), $("#more-open2")]) b.addEventListener("click", () => show(true));
+  $("#more-x").addEventListener("click", () => show(false));
+  more.addEventListener("click", e => { if (e.target === more) show(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && more.classList.contains("open")) show(false); }); }
