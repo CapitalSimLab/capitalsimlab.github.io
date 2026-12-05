@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gaussian Copula: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag one correlation and watch a mortgage pool&#x27;s senior slice go from safe to hit, while average defaults hold still. Simulated years, live in your browser. Education only.">
+<meta property="og:title" content="Gaussian Copula: play with the simulation">
+<meta property="og:description" content="One correlation number decided how risky the senior slice was. Drag it and watch defaults pile into the same bad years while the average stays put.">
+<meta property="og:image" content="https://capitalsimlab.github.io/sim/copula/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.github.io/sim/copula/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="the_gaussian_copula_the_formula_that_pri_20261204_225837">
+<link rel="canonical" href="https://capitalsimlab.github.io/sim/copula/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="copula.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="copula.py" style="color:#ffb347">copula.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sim 002</a><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>gaussian copula</h1>
+<p id="thesis">one number decided senior risk</p>
+</div>
+
+<section id="plots" class="even">
+<div id="kpis">
+<div class="kpi"><span class="mic">avg defaults</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi put"><span class="mic">senior, high</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">senior gap</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot hist" id="p0"><div class="mic" data-say="defaults a year at correlation {rho_lo}">defaults a year at correlation {rho_lo}</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p0-hot">years the senior loses</span><span class="tag t-dim" id="p0-lens"></span></div></div>
+<div class="xl" id="p0-x"></div></div>
+<div class="pane"><div class="plot hist" id="p1"><div class="mic" data-say="defaults a year at correlation {rho_hi}">defaults a year at correlation {rho_hi}</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p1-hot">years the senior loses</span><span class="tag t-dim" id="p1-lens"></span></div></div>
+<div class="xl" id="p1-x"></div></div>
+</section>
+
+<section id="knobs" class="k3">
+<div class="mic">now move something</div>
+<label class="knob k-sand" id="kn-rho_lo"><span class="mic">low correlation</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="The low correlation fed into the pool"></label>
+<label class="knob k-ember" id="kn-rho_hi"><span class="mic">high correlation</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="The high correlation fed into the pool"></label>
+<label class="knob k-amber" id="kn-attach"><span class="mic">senior loses past</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Pool loss after which the senior slice loses money"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Raise the high correlation <b>from 0.4 to 0.6</b>. What happens to the average number of defaults a year?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">copula.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-avg_lo"></span> <span id="o-avg_hi"></span> <span id="o-hit_lo"></span> <span id="o-hit_hi"></span><small>200k years here · 100k in the video</small></div>
+<div class="take"><a href="copula.py" download>copula.py<span>↓</span></a><a href="copula.ipynb" download>copula.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/copula/copula.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="copula"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · li (2000), journal of fixed income · felix salmon, wired, 'recipe for disaster'</span>
+<span>simulated years of a pool of 100 equal loans · 5% yearly default chance · each default costs half a loan</span>
+<span>the short · <a href="https://x.com/capitalsimlab/status/2129279684537971194" target="_blank" rel="noopener">x</a></span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>

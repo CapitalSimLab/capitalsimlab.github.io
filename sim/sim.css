@@ -189,3 +189,20 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
   #more-x{display:block;position:absolute;right:18px;top:12px;padding:10px;font-size:20px;line-height:1;opacity:.5;transition:opacity .25s,color .25s,text-shadow .25s}
   #more-x:hover{opacity:1;color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.7)}
 }
+
+/* ---- generated sim pages (sim/kit.js): the same parts as the first sim, named by class instead of by its ids */
+.plot.line canvas{height:250px}.plot.hist canvas{height:210px}
+.sim .pane .plot{margin-top:30px}.sim .pane+.pane .plot{margin-top:34px}
+.yl span{position:absolute;left:0;font-size:10px;letter-spacing:.06em;opacity:.36;pointer-events:none}
+.knob.k-ember{--c:var(--ember)}.knob.k-sand{--c:var(--sand)}
+#code i.c-sand{color:var(--sand);text-shadow:0 0 12px rgba(220,187,140,.5)}
+#code i.c-amber{color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.55)}
+@media (min-width:980px){.plot.line canvas{height:330px}.plot.hist canvas{height:260px}}
+@media (min-width:1100px) and (min-height:620px){
+  .sim .pane .plot,.sim .pane+.pane .plot{flex:1;display:flex;flex-direction:column;min-height:0;margin:0}
+  .sim .pane .plot canvas{position:absolute;inset:0;height:100%}
+  #plots.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #plots.one .pane{grid-column:1/-1}
+  #knobs.k1{grid-template-columns:minmax(0,1fr)}#knobs.k1>.mic{grid-column:1}#knobs.k1 #reset{grid-column:1}
+  #knobs.k2{grid-template-columns:repeat(2,minmax(0,1fr))}#knobs.k2>.mic{grid-column:1}#knobs.k2 #reset{grid-column:2}
+}
