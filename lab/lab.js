@@ -5,7 +5,7 @@
 const HOUR = 3600e3, COLS = 512, NP = 9, NB = 8;
 const METRICS = ['views', 'likes', 'comments', 'shares', 'follows', 'engagement'];
 const TINT = { youtube: [1, 0.7, 0.28], tiktok: [0.953, 0.918, 0.847], instagram: [1, 0.42, 0.17], facebook: [0.72, 0.52, 0.31], x: [0.6, 0.59, 0.56], linkedin: [0.86, 0.79, 0.6],
-  threads: [0.78, 0.74, 0.68], newsletter: [1, 0.86, 0.55], web: [0.66, 0.82, 1] }; // the last three: site sources only
+  threads: [0.78, 0.74, 0.68], newsletter: [1, 0.86, 0.55], web: [0.66, 0.82, 1] }; // newsletter and web: site sources only
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
