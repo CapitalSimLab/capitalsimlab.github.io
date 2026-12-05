@@ -5,7 +5,7 @@ Usage:
 
 <work_dir> holds rgb.png, alpha.png and depth.png from prep_source.py (kept outside this repository).
 Writes data/vector-{0,1,2}.bin (90k + 160k + 300k points: the three density tiers are prefixes of one
-shuffled sample), data/logos.bin (six logos, 12k points each, from scripts/logos.json) and data/manifest.json.
+shuffled sample), data/logos.bin (every logo in scripts/logos.json, 12k points each) and data/manifest.json.
 
 Binary layout, planar and little-endian: N*3 uint16 positions, N uint8 brightness, N uint8 flags.
 Vector flags: bits 0-1 chunk, bits 2-4 kind (0 body, 1 hair, 2 lens, 3 frame, 4 pin, 5 lens glow).

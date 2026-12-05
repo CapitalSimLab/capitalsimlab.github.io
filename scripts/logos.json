@@ -1,5 +1,11 @@
 [
  {
+  "id": "sims",
+  "name": "Sims",
+  "url": "sim/",
+  "d": "M1 18.6C6.2 18.6 6.6 3.4 12 3.4C17.4 3.4 17.8 18.6 23 18.6ZM1 20.4H23V22.6H1Z"
+ },
+ {
   "id": "youtube",
   "name": "YouTube",
   "url": "https://www.youtube.com/@capitalsimlab",

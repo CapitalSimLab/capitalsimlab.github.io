@@ -1,4 +1,4 @@
-// Capital Sim Lab home: Vector as a point cloud, six profile links orbiting his head.
+// Capital Sim Lab home: Vector as a point cloud; the sims link (amber) and six profile links orbit his head.
 // All animation runs in the shaders below; the CPU only eases a handful of uniforms.
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 
@@ -6,6 +6,7 @@ const canvas = document.getElementById('scene');
 const anchors = [...document.querySelectorAll('#links a')];
 const N_LOGOS = anchors.length;
 const STEP = (Math.PI * 2) / N_LOGOS;
+const SIM = anchors.findIndex((a) => a.hasAttribute('data-sim')); // the one link that is ours: drawn in amber
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DEBUG = /[?&]debug/.test(location.search); // test hooks only
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -105,7 +106,7 @@ const LOGO_VS = HASH + `
 attribute float aB;
 attribute float aF;
 uniform float uTime, uPx, uAngle, uR, uScale, uMotion, uFocus, uAlpha, uIntro;
-uniform float uHover[6];
+uniform float uHover[${N_LOGOS}];
 uniform vec3 uCenter;
 uniform mat3 uTilt;
 varying vec3 vColor;
@@ -140,9 +141,12 @@ void main(){
   float a = uAlpha / (coc * coc);
   float b = aB * (0.3 + 0.7 * front) * (0.9 + 0.1 * uMotion * sin(uTime * 1.6 + h1 * 6.283));
   b *= 1.0 + 1.1 * hv;
+  float sim = float(i == ${SIM});
+  b *= 1.0 + sim * (0.18 + 0.3 * edge);
   if (px < 1.0) { a *= px; px = 1.0; }
   gl_PointSize = px;
-  vColor = mix(vec3(0.953, 0.918, 0.847), vec3(1.0, 0.80, 0.50), hv * 0.55) * b;
+  vec3 base = mix(vec3(0.953, 0.918, 0.847), vec3(1.0, 0.702, 0.278), sim * 0.9);
+  vColor = mix(base, mix(vec3(1.0, 0.80, 0.50), vec3(1.0, 0.86, 0.62), sim), hv * 0.55) * b;
   vAlpha = a * k;
   vSoft = clamp(1.0 - (coc - 1.0) * 1.2, 0.15, 0.7);
 }`;

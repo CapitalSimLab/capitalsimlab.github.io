@@ -1,5 +1,5 @@
 /* Home: wordless point-cloud scene. Without WebGL or scripts this file alone
-   lays the six profile links out as plain icons on black. */
+   lays the sims link and the six profile links out as plain icons on black. */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:none;touch-action:none;outline:0}
@@ -7,6 +7,7 @@ body{display:flex;align-items:center;justify-content:center;-webkit-tap-highligh
 #links a{display:block;width:48px;height:48px;padding:8px;box-sizing:border-box;border-radius:12px;outline:0}
 #links svg{width:100%;height:100%;fill:#f3ead8;opacity:.82;transition:opacity .2s,fill .2s}
 #links a:hover svg,#links a:focus-visible svg{opacity:1;fill:#ffb347}
+#links a[data-sim] svg{fill:#ffb347;opacity:1}
 #privacy{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:18px;height:18px;padding:13px;opacity:.28;transition:opacity .2s;outline:0}
 #privacy svg{display:block;width:100%;height:100%;fill:#f3ead8}
 #privacy:hover,#privacy:focus-visible{opacity:.85}
