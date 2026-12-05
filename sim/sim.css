@@ -149,9 +149,9 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
   #left{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;grid-column:1;grid-row:2}
   #side{display:flex;flex-direction:column;min-height:0;grid-column:2;grid-row:2}
   .sim section{margin-top:clamp(14px,3.2vh,36px)}
-  #head{display:flex;align-items:baseline;gap:22px;margin-top:clamp(12px,3vh,34px);white-space:nowrap}
+  .sim #head{display:flex;align-items:baseline;gap:22px;margin-top:clamp(12px,3vh,34px);white-space:nowrap}
   .sim h1{margin:0;font-size:clamp(24px,4.2vh,40px)}
-  #thesis{margin:0}
+  .sim #thesis{margin:0}
   #plots{position:static;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.5fr) minmax(0,1fr);gap:clamp(12px,2.6vh,28px) clamp(28px,3vw,52px);min-height:0}
   #kpis{grid-column:1/-1}
   .kpi{gap:5px;padding:4px 0 9px}
