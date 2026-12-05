@@ -124,6 +124,16 @@ void main(){
   float front = smoothstep(-uR, uR, c.z - uCenter.z);
   vec3 l = position * 2.0 - 1.0;
   vec2 l0 = l.xy;
+  // the sims logo is stored as a flat bar with a dot at its end, over an axis. Each 7 s cycle bends the bar into a
+  // new random path that always trends up: 8 straight legs between nodes on a rising line plus noise.
+  float cyc = uTime / 7.0, seed = floor(cyc) * uMotion + 3.0;
+  cyc = fract(cyc);
+  float line = float(i == ${SIM}) * smoothstep(-0.76, -0.70, l0.y);
+  float u = (l0.x > 0.75 || abs(l0.y) > 0.125) ? 1.0 : clamp((l0.x + 0.85) / 1.6, 0.0, 1.0);
+  float j = floor(min(u * 8.0, 7.0)), fr = u * 8.0 - j;
+  float n0 = -0.5 + 0.125 * j + (hash(seed * 17.13 + j) - 0.5) * 0.46 * step(0.5, j);
+  float n1 = -0.5 + 0.125 * (j + 1.0) + (hash(seed * 17.13 + j + 1.0) - 0.5) * 0.46;
+  l.y += line * mix(n0, n1, fr);
   l.z *= 0.16;
   float loose = (1.0 - hv) * (1.0 - 0.75 * edge);
   l += (vec3(h1, h2, h3) - 0.5) * vec3(0.07, 0.07, 0.3) * loose;
@@ -148,14 +158,12 @@ void main(){
   gl_PointSize = px;
   vec3 base = mix(vec3(0.953, 0.918, 0.847), vec3(1.0, 0.702, 0.278), sim * 0.9);
   vColor = mix(base, mix(vec3(1.0, 0.80, 0.50), vec3(1.0, 0.86, 0.62), sim), hv * 0.55) * b;
-  // the sims logo is a price path that draws itself left to right, holds, fades and starts again; its axis stays.
+  // that path draws itself left to right, holds, fades and starts again; its axis stays.
   // Hovering it, or reduced motion, shows it whole.
-  float cyc = fract(uTime / 7.0);
   float head = mix(-1.0, 1.1, smoothstep(0.0, 0.4, cyc));
-  float line = smoothstep(-0.76, -0.70, l0.y);
   float drawn = smoothstep(head, head - 0.05, l0.x) * (1.0 - smoothstep(0.9, 1.0, cyc));
   float tip = drawn * smoothstep(head - 0.3, head, l0.x) * (1.0 - smoothstep(0.4, 0.5, cyc));
-  float live = sim * line * uMotion * (1.0 - hv);
+  float live = line * uMotion * (1.0 - hv);
   vColor *= 1.0 + 1.4 * tip * live;
   vAlpha = a * k * mix(1.0, drawn, live);
   vSoft = clamp(1.0 - (coc - 1.0) * 1.2, 0.15, 0.7);
