@@ -429,6 +429,7 @@ async function start() {
     if (ring.dragging) {
       ring.dragging = false;
       suppressClick = ring.moved > 6;
+      if (suppressClick && document.activeElement && document.activeElement.closest('#links')) document.activeElement.blur();
       if (ring.spin && performance.now() - ring.lastT > 80) ring.vel = 0;
       ring.vel = Math.max(-6, Math.min(6, ring.vel));
       if (ring.spin) ring.hold = 2.5;
@@ -448,8 +449,10 @@ async function start() {
     a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovered = i; });
     a.addEventListener('pointerleave', () => { if (hovered === i) hovered = -1; });
     a.addEventListener('focus', () => {
-      focused = i;
+      // only keyboard focus holds the ring still: a press or a swipe that starts on a logo also focuses it, and
+      // that focus used to stop the ring for good
       if (a.matches(':focus-visible')) {
+        focused = i;
         const t = -i * STEP;
         ring.target = ring.angle + Math.atan2(Math.sin(t - ring.angle), Math.cos(t - ring.angle));
         ring.vel = 0;
