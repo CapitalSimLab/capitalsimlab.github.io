@@ -23,6 +23,13 @@
 (function (d) { d.className = 'js'; setTimeout(function () { if (!d.classList.contains("gl")) d.className += " nogl"; }, 25000); })(document.documentElement);
 </script>
 <script type="module" src="home.js" onerror="document.documentElement.className+=' nogl'"></script>
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>

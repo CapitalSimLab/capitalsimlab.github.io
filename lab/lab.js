@@ -2,9 +2,10 @@
 // Data: analytics.json (schema v1) on this repository's `data` branch, which the collector overwrites every few
 // minutes. It is read from there, not from the site, so a new snapshot never redeploys the site. ?sample loads the
 // generated full-scale sample instead, for checking the design; missing data is shown as missing.
-const HOUR = 3600e3, COLS = 512, NP = 6, NB = 8;
+const HOUR = 3600e3, COLS = 512, NP = 9, NB = 8;
 const METRICS = ['views', 'likes', 'comments', 'shares', 'follows', 'engagement'];
-const TINT = { youtube: [1, 0.7, 0.28], tiktok: [0.953, 0.918, 0.847], instagram: [1, 0.42, 0.17], facebook: [0.72, 0.52, 0.31], x: [0.6, 0.59, 0.56], linkedin: [0.86, 0.79, 0.6] };
+const TINT = { youtube: [1, 0.7, 0.28], tiktok: [0.953, 0.918, 0.847], instagram: [1, 0.42, 0.17], facebook: [0.72, 0.52, 0.31], x: [0.6, 0.59, 0.56], linkedin: [0.86, 0.79, 0.6],
+  threads: [0.78, 0.74, 0.68], newsletter: [1, 0.86, 0.55], web: [0.66, 0.82, 1] }; // the last three: site sources only
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,6 +17,9 @@ const SOURCES = SAMPLE ? ['../data/analytics.sample.json']
   : ['https://raw.githubusercontent.com/CapitalSimLab/capitalsimlab.github.io/data/analytics.json'];
 
 const state = { metric: 'views', range: null, mode: 'total', video: null, iso: null, hover: null, scan: null };
+// the hidden site layer (v, a long press on 'live', or ?site): visits per source and per page, drawn with the
+// same machinery as views per platform. RAW is the file as read; D is what the page shows.
+let layer = /[?&]site/.test(location.search) ? 'site' : 'social', RAW = null;
 let D = null, step = HOUR, hoursT = [], latest = 0, plats = [], cache = new Map(), vids = [], median = 0, sample = false;
 let cols = null; // what the chart shows now: {w, raw[p], ok[p], end[p], top}
 
@@ -31,9 +35,30 @@ async function load() {
   let j = null;
   for (const url of SOURCES) { try { j = await getJSON(url); break; } catch (e) { /* try the next place */ } }
   if (!j) { if (!D) note('waiting for data'); return; }
-  if (D && Date.parse(j.updated) < Date.parse(D.updated)) return; // never step back to an older snapshot
-  D = j; sample = SAMPLE;
+  if (RAW && Date.parse(j.updated) < Date.parse(RAW.updated)) return; // never step back to an older snapshot
+  RAW = j; sample = SAMPLE;
   note(sample ? 'sample' : '');
+  show();
+}
+// the site layer in the schema the chart already reads: sources as platforms, pages as videos, visits as views
+function siteView(j) {
+  const s = j.site || {}, src = (s.sources || []).filter((p) => (s.totals && s.totals[p] && (s.totals[p].visits || []).some((x) => x > 0)));
+  const tot = {}, av = {};
+  for (const p of src) { tot[p] = { views: s.totals[p].visits }; av[p] = ['views']; }
+  const videos = (s.pages || []).map((pg) => {
+    const pl = {};
+    for (const [p, d] of Object.entries(pg.platforms || {})) pl[p] = { hours: d.hours, views: d.visits };
+    return { id: pg.id, title: pg.id, posted: pg.posted, platforms: pl };
+  });
+  return { ...j, platforms: src, available: av, totals: tot, followers: {}, videos };
+}
+function show() {
+  const j = RAW;
+  if (!j) return;
+  note(sample ? 'sample' : '');
+  D = layer === 'site' ? siteView(j) : j;
+  $('#layer').hidden = layer !== 'site';
+  if (layer === 'site') { state.metric = 'views'; if (!j.site) note(sample ? 'sample' : 'no visits yet'); }
   step = (D.step_minutes > 0 ? D.step_minutes : 60) * 60e3;
   hoursT = D.hours.map((h) => Date.parse(h));
   latest = hoursT[hoursT.length - 1];
@@ -280,8 +305,15 @@ function scaffold() {
     const b = el('button', 'kpi', `<span class="mic">${m}</span><b class="n">—</b><span class="r"></span>`);
     b.onclick = () => { state.metric = m; change(); };
     $('#kpis').append(b);
-    dom.kpi[m] = { b, n: $('.n', b), r: $('.r', b) };
+    dom.kpi[m] = { b, n: $('.n', b), r: $('.r', b), l: $('.mic', b) };
   }
+  // the site layer: v, or hold 'live' for a second
+  const flip = () => { layer = layer === 'site' ? 'social' : 'site'; state.video = null; state.iso = null; state.hover = null; if (layer === 'social') state.metric = 'views'; show(); };
+  addEventListener('keydown', (e) => { if (e.key === 'v' && !e.ctrlKey && !e.metaKey && !e.altKey) flip(); });
+  let hold = 0;
+  const live = $('.live');
+  live.addEventListener('pointerdown', () => { clearTimeout(hold); hold = setTimeout(flip, 900); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) live.addEventListener(ev, () => clearTimeout(hold));
   for (const b of document.querySelectorAll('#range button')) b.onclick = () => { state.range = +b.dataset.r; change(); };
   for (const b of document.querySelectorAll('#mode button')) b.onclick = () => { state.mode = b.dataset.m; change(); };
   $('#scope').onclick = () => { state.video = null; change(); };
@@ -367,6 +399,8 @@ function refresh(moved) {
 
   for (const k of METRICS) {
     const t = dom.kpi[k], sel = k === m;
+    t.b.hidden = layer === 'site' && k !== 'views';
+    t.l.textContent = layer === 'site' && k === 'views' ? 'visits' : k;
     t.b.setAttribute('aria-pressed', String(sel));
     const scanned = sel && scanning;
     let x;

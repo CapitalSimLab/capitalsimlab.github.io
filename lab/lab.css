@@ -26,7 +26,7 @@ a{color:inherit;text-decoration:none}
 @keyframes pulse{50%{opacity:.35;box-shadow:0 0 4px 0 rgba(255,179,71,.4)}}
 .live{color:var(--blue);text-shadow:0 0 10px rgba(168,209,255,.55)}
 .live:before{content:"\00b7";margin-right:14px;color:var(--cream);opacity:.4;text-shadow:none}
-#sample{font-size:9px;letter-spacing:.2em;color:var(--amber);border:1px solid rgba(255,179,71,.4);border-radius:3px;padding:3px 6px;opacity:.8;white-space:nowrap}
+#sample,#layer{font-size:9px;letter-spacing:.2em;color:var(--amber);border:1px solid rgba(255,179,71,.4);border-radius:3px;padding:3px 6px;opacity:.8;white-space:nowrap}
 #range{margin-left:auto}
 .tog{display:flex;gap:4px;font-size:11px;letter-spacing:.16em}
 .tog button{padding:7px 9px;opacity:.38;transition:opacity .25s,color .25s,text-shadow .25s;white-space:nowrap}
@@ -88,7 +88,7 @@ a{color:inherit;text-decoration:none}
     padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
   #top{gap:9px;font-size:10px;letter-spacing:.12em}
   #ago{display:none}
-  #top:has(#sample:not([hidden])) .live{display:none}
+  #top:has(#sample:not([hidden])) .live,#top:has(#layer:not([hidden])) #ago{display:none}
   .live:before{margin-right:9px}
   .tog{gap:0;font-size:10px;letter-spacing:.08em}
   .tog button{padding:8px 6px}
@@ -108,3 +108,6 @@ a{color:inherit;text-decoration:none}
   .vid .n{display:none}
 }
 @media (prefers-reduced-motion:reduce){.dot{animation:none}#lab{transition:none}}
+#layer{color:var(--blue);border-color:rgba(168,209,255,.4)}
+.live{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
+.kpi[hidden]{display:none}

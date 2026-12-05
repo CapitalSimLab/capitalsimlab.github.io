@@ -89,7 +89,37 @@ for (const p of platforms) {
   followers[p] = f;
 }
 
-const out = { v: 1, updated: new Date(end).toISOString().replace('.000Z', 'Z'), platforms, available, hours, totals, followers, videos };
+// the hidden site layer: visits per source (sim pages get ~2% of a short's views), cumulative, on the same hours
+const sources = ['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'linkedin', 'threads', 'newsletter', 'web'];
+const pageOf = { monte_carlo_var: '/sim/var/', kelly_sizing: '/sim/kelly/', vol_smile: '/sim/smile/', gbm_paths: '/sim/gbm/', black_scholes_skew: '/sim/skew/' };
+const cut = { youtube: 0.012, tiktok: 0.006, instagram: 0.02, facebook: 0.015, x: 0, linkedin: 0.05 };
+const pages = videos.map((v) => {
+  const pl = {};
+  for (const [p, d] of Object.entries(v.platforms)) if (cut[p]) pl[p] = { hours: d.hours, visits: d.views.map((x) => Math.round(x * cut[p])) };
+  const any = Object.values(pl)[0];
+  if (any) pl.web = { hours: any.hours, visits: any.visits.map((x, i) => Math.round(x * 0.4 + i * 0.05)) };
+  return { id: pageOf[v.id], title: v.title, posted: v.posted, platforms: pl };
+});
+const stotals = {};
+for (const src of sources) {
+  const t = [];
+  for (let i = 0; i < N; i++) {
+    const at = end - (N - 1 - i) * HOUR;
+    let n = src === 'newsletter' ? Math.round(i * 0.02) : src === 'threads' ? 0 : 0;
+    for (const pg of pages) {
+      const d = pg.platforms[src];
+      if (!d) continue;
+      const k = Math.round((at - Date.parse(pg.posted)) / HOUR) - d.hours[0];
+      if (k >= 0) n += d.visits[Math.min(k, d.visits.length - 1)];
+    }
+    t.push(n);
+  }
+  stotals[src] = { visits: t };
+}
+const site = { sources, available: Object.fromEntries(sources.map((s) => [s, ['visits']])), totals: stotals,
+  total: hours.map((_, i) => sources.reduce((a, s) => a + stotals[s].visits[i], 0)), pages };
+
+const out = { v: 1, updated: new Date(end).toISOString().replace('.000Z', 'Z'), platforms, available, hours, totals, followers, videos, site };
 const file = fileURLToPath(new URL('../data/analytics.sample.json', import.meta.url));
 writeFileSync(file, JSON.stringify(out) + '\n');
 console.log(file, JSON.stringify(out).length, 'bytes');
