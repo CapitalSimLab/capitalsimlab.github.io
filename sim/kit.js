@@ -65,6 +65,7 @@ export function start(twin, P) {
   function line(S, id) {
     const box = $("#" + id), c = box.querySelector("canvas"), g = c.getContext("2d"), yl = box.querySelector(".yl");
     let W, Hh; const pad = { l: 30, r: 14, t: 16, b: 6 }, gap = S.y.ticks[1] - S.y.ticks[0];
+    const yd = Math.max(...S.y.ticks.map(v => (String(+v.toFixed(4)).split(".")[1] || "").length));   // decimals the axis needs
     const mk = n => Array.from({ length: n }, () => ({ t: rnd(), o: gauss(), s: .5 + rnd() * 1.1, a: .25 + .75 * rnd() ** 2, w: 1 + rnd() * 2, p: rnd() * 6.28, h: rnd() ** 2 * .45 }));
     const sP = S.series.map(() => mk(1500)), mP = S.marks.map(() => mk(520)), vP = mk(130), grid = mk(90);
     const read = r => ({ s: S.series.map(q => ({ x: arr(get(r, q.x)), y: arr(get(r, q.y)) })), m: S.marks.map(q => get(r, q.y)), d: S.dots.map(q => [get(r, q.x), get(r, q.y)]) });
@@ -82,8 +83,8 @@ export function start(twin, P) {
     function glow(x, y, col, r) { const q = g.createRadialGradient(x * dpr, y * dpr, 0, x * dpr, y * dpr, r * dpr);
       q.addColorStop(0, `rgba(${col},1)`); q.addColorStop(.18, `rgba(${col},.8)`); q.addColorStop(1, `rgba(${col},0)`);
       g.fillStyle = q; g.fillRect((x - r) * dpr, (y - r) * dpr, 2 * r * dpr, 2 * r * dpr); }
-    const path = (Pp, s, col, spread, alpha, t) => { const n = s.x.length - 1, per = Math.ceil(Pp.length / n);
-      for (let i = 0; i < n; i++) cloud(Pp.slice(i * per, (i + 1) * per), X(s.x[i]), Y(s.y[i]), X(s.x[i + 1]), Y(s.y[i + 1]), col, i / n, (i + 1) / n, spread, alpha, t); };
+    const path = (Pp, s, col, spread, alpha, t) => { const n = s.x.length - 1, N = Pp.length;   // the points are shared out along the whole line
+      for (let i = 0; i < n; i++) cloud(Pp.slice(Math.floor(i * N / n), Math.floor((i + 1) * N / n)), X(s.x[i]), Y(s.y[i]), X(s.x[i + 1]), Y(s.y[i + 1]), col, i / n, (i + 1) / n, spread, alpha, t); };
     const place = (e, x, y) => { e.style.transform = `translate(${x}px,${y}px)`; };
     function draw(t) {
       const to = read(now), b = read(base);
@@ -95,7 +96,7 @@ export function start(twin, P) {
       top += (want - top) * .12;
       g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = "lighter";
       let ys = "";
-      for (let v = S.y.ticks[0]; v <= top + .01; v += gap) { cloud(grid, pad.l, Y(v), W - pad.r, Y(v), CREAM, 0, 1, .3, .16, 0); ys += `<span style="top:${Y(v) - 14}px">${v}${S.y.unit}</span>`; }
+      for (let v = S.y.ticks[0]; v <= top + .01 * gap; v += gap) { cloud(grid, pad.l, Y(v), W - pad.r, Y(v), CREAM, 0, 1, .3, .16, 0); ys += `<span style="top:${Y(v) - 14}px">${v.toFixed(yd)}${S.y.unit}</span>`; }
       yl.innerHTML = ys;
       S.marks.forEach((q, i) => { cloud(mP[i], pad.l, Y(cur.m[i]), W - pad.r, Y(cur.m[i]), INK[q.color], 0, 1, 1.5, .6, t); place($("#" + q.tag), pad.l + 6, Y(cur.m[i]) - 20); });
       const far = moved && to.s.some((s, i) => s.y.some((v, j) => Math.abs(v - b.s[i].y[j]) > .05 * gap));
@@ -105,8 +106,13 @@ export function start(twin, P) {
       S.dots.forEach((q, i) => { const x = X(cur.d[i][0]), y = Y(cur.d[i][1]), up = cur.d[i][1] >= mid;   // the higher point is named above, the lower below
         glow(x, y, INK[q.color].join(","), q.color === "ember" ? 26 : 17); place($("#" + q.tag), x - 12, up ? y - 34 : y + 16); });
       g.globalCompositeOperation = "source-over";
+      // several lines: each is named at its right end, the highest above its line, the others below theirs
+      const ends = S.series.map((q, i) => [q, cur.s[i].x.at(-1), cur.s[i].y.at(-1)]).filter(q => q[0].tag).sort((a, z) => z[2] - a[2]);
+      let under = -1e9;
+      ends.forEach(([q, x, v], i) => { const e = $("#" + q.tag), y = i ? Math.max(Y(v) + 12, under + 15) : Y(v) - 26; if (i) under = y;
+        place(e, Math.min(X(x), W - pad.r) - e.offsetWidth, y); });
       const ghost = $("#" + id + "-vid"); ghost.style.opacity = far ? .5 : 0;
-      if (b.s[0]) place(ghost, X(b.s[0].x[0]) - 78, Y(b.s[0].y[0]) - 5);
+      if (b.s[0]) place(ghost, Math.max(pad.l + 4, X(b.s[0].x[0]) - 78), Y(b.s[0].y[0]) - 5);
     }
     return { size, draw, target() {}, lens: null };
   }

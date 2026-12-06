@@ -194,6 +194,8 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
 .plot.line canvas{height:250px}.plot.hist canvas{height:210px}
 .sim .pane .plot{margin-top:30px}.sim .pane+.pane .plot{margin-top:34px}
 .yl span{position:absolute;left:0;font-size:10px;letter-spacing:.06em;opacity:.36;pointer-events:none}
+.xl.at{display:block;position:relative;height:14px}.xl.at span{position:absolute;transform:translateX(-50%)}
+.t-bronze{color:var(--sand)}
 .knob.k-ember{--c:var(--ember)}.knob.k-sand{--c:var(--sand)}
 #code i.c-sand{color:var(--sand);text-shadow:0 0 12px rgba(220,187,140,.5)}
 #code i.c-amber{color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.55)}
