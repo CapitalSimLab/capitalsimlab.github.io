@@ -69,7 +69,9 @@ export function start(twin, P) {
     const yd = Math.max(...S.y.ticks.map(v => (String(+v.toFixed(4)).split(".")[1] || "").length));   // decimals the axis needs
     const mk = n => Array.from({ length: n }, () => ({ t: rnd(), o: gauss(), s: .5 + rnd() * 1.1, a: .25 + .75 * rnd() ** 2, w: 1 + rnd() * 2, p: rnd() * 6.28, h: rnd() ** 2 * .45 }));
     const sP = S.series.map(() => mk(1500)), mP = S.marks.map(() => mk(520)), vP = mk(130), grid = mk(90);
-    const read = r => ({ s: S.series.map(q => ({ x: arr(get(r, q.x)), y: arr(get(r, q.y)) })), m: S.marks.map(q => get(r, q.y)), d: S.dots.map(q => [get(r, q.x), get(r, q.y)]) });
+    const gaps = S.gaps || [], gP = gaps.map(() => mk(260)), bP = gaps.map(q => mk(q.across ? 900 : 0));   // a distance: a bracket, and the band between two levels
+    const read = r => ({ s: S.series.map(q => ({ x: arr(get(r, q.x)), y: arr(get(r, q.y)) })), m: S.marks.map(q => get(r, q.y)), d: S.dots.map(q => [get(r, q.x), get(r, q.y)]),
+      g: gaps.map(q => [q.x == null ? (S.x.lo + S.x.hi) / 2 : get(r, q.x), get(r, q.from), get(r, q.to)]) });
     let cur = null, top = S.y.hi;
     const size = () => { const r = c.getBoundingClientRect(); W = r.width; Hh = r.height; c.width = W * dpr; c.height = Hh * dpr; };
     const X = s => pad.l + (s - S.x.lo) / (S.x.hi - S.x.lo) * (W - pad.l - pad.r), Y = v => Hh - pad.b - (v - S.y.lo) / (top - S.y.lo) * (Hh - pad.t - pad.b);
@@ -93,7 +95,8 @@ export function start(twin, P) {
       const ease = (a, z) => a + (z - a) * .16;
       cur.s.forEach((s, i) => { s.x = s.x.map((v, j) => ease(v, to.s[i].x[j])); s.y = s.y.map((v, j) => ease(v, to.s[i].y[j])); });
       cur.m = cur.m.map((v, i) => ease(v, to.m[i])); cur.d = cur.d.map((v, i) => [ease(v[0], to.d[i][0]), ease(v[1], to.d[i][1])]);
-      const hi = Math.max(...to.s.flatMap(s => s.y), ...to.m), want = Math.max(S.y.hi, Math.ceil((hi + .4 * gap) / gap) * gap);
+      cur.g = cur.g.map((v, i) => v.map((a, j) => ease(a, to.g[i][j])));
+      const hi = Math.max(...to.s.flatMap(s => s.y), ...to.m, ...to.g.flatMap(q => q.slice(1))), want = Math.max(S.y.hi, Math.ceil((hi + .4 * gap) / gap) * gap);
       top += (want - top) * .12;
       g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = "lighter";
       let ys = "";
@@ -103,6 +106,11 @@ export function start(twin, P) {
       const far = moved && to.s.some((s, i) => s.y.some((v, j) => Math.abs(v - b.s[i].y[j]) > .05 * gap));
       if (far) b.s.forEach(s => path(vP, s, GREY, .8, .55, 0));
       cur.s.forEach((s, i) => path(sP[i], s, S.series[i].colors.map(a => INK[a]), 2.3, .9, t));
+      gaps.forEach((q, i) => { const x = X(cur.g[i][0]), ya = Y(cur.g[i][1]), yb = Y(cur.g[i][2]), col = INK[q.color], w = W - pad.l - pad.r;
+        for (const p of bP[i]) { g.fillStyle = `rgba(${col},${.34 * p.a * (.7 + .3 * Math.sin(t * p.w + p.p))})`; g.fillRect((pad.l + w * p.t) * dpr, (ya + (yb - ya) * p.p / 6.28) * dpr, p.s * dpr, p.s * dpr); }
+        cloud(gP[i], x, ya, x, yb, col, 0, 1, .8, 1, t);
+        for (const y of [ya, yb]) cloud(gP[i].slice(0, 70), x - 7, y, x + 7, y, col, 0, 1, .6, 1, t);
+        place($("#" + q.tag), x + 12, (ya + yb) / 2 - 8); });
       const mid = cur.d.reduce((a, v) => a + v[1], 0) / (cur.d.length || 1);
       S.dots.forEach((q, i) => { const x = X(cur.d[i][0]), y = Y(cur.d[i][1]), up = cur.d[i][1] >= mid;   // the higher point is named above, the lower below
         glow(x, y, INK[q.color].join(","), q.color === "ember" ? 26 : 17); place($("#" + q.tag), x - 12, up ? y - 34 : y + 16); });

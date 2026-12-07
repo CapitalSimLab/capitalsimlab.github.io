@@ -149,13 +149,16 @@ start(twin, {
           "tag": "p0-m1"
         }
       ],
-      "dots": [
+      "dots": [],
+      "gaps": [
         {
           "x": 5000,
-          "y": "(ask + bid) / 2",
+          "from": "bid",
+          "to": "ask",
           "label": "spread",
-          "color": "cream",
-          "tag": "p0-d0"
+          "color": "amber",
+          "across": true,
+          "tag": "p0-g0"
         }
       ]
     }
