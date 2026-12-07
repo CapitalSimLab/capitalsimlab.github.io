@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glosten-Milgrom Spread: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag the informed share and the odds of good news, and watch a dealer&#x27;s break-even spread move. Simulated trades, live in your browser, with the Python behind them. Education only.">
+<meta property="og:title" content="Glosten-Milgrom Spread: play with the simulation">
+<meta property="og:description" content="A dealer with no costs and no profit still needs a spread. Drag the share of informed traders and watch the bid and ask pull apart.">
+<meta property="og:image" content="https://capitalsimlab.github.io/sim/spread/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.github.io/sim/spread/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="glosten_milgrom_a_spread_with_zero_costs_20261206_120829">
+<link rel="canonical" href="https://capitalsimlab.github.io/sim/spread/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="spread.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="spread.py" style="color:#ffb347">spread.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sim 004</a><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>glosten-milgrom spread</h1>
+<p id="thesis">a spread with zero costs</p>
+</div>
+
+<section id="plots" class="one">
+<div id="kpis">
+<div class="kpi"><span class="mic">ask, in cents</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi"><span class="mic">bid, in cents</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">spread, cents</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">average value behind each side's orders</div><div class="cv"><canvas></canvas>
+<span class="tag t-cream" id="p0-d0">spread</span><span class="tag t-blue" id="p0-m0"></span><span class="tag t-cream" id="p0-m1"></span><span class="tag t-dim" id="p0-vid">the video</span><span class="tag t-blue" id="p0-s0">dealer sells</span><span class="tag t-cream" id="p0-s1">dealer buys</span>
+<div class="yl"></div></div></div>
+<div class="xl at"><span style="left:calc(30px + (100% - 44px) * 0.2485)">2,500</span><span style="left:calc(30px + (100% - 44px) * 0.4990)">5,000</span><span style="left:calc(30px + (100% - 44px) * 0.7495)">7,500</span><span style="left:calc(30px + (100% - 44px) * 1.0000)">10,000</span></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-ember" id="kn-informed"><span class="mic">informed traders</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Share of traders who already know the news"></label>
+<label class="knob k-sand" id="kn-odds"><span class="mic">chance of good news</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How likely good news is"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Keep the informed share at 20%, but make good news <b>90% likely</b> instead of 50%. What happens to the spread?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it grows</button><button data-g="flat">nothing</button><button data-g="down">it shrinks</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">spread.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-ask"></span> <span id="o-bid"></span> <span id="o-spread"></span> <span id="o-gap"></span><small>800k trades here · 5m in the video</small></div>
+<div class="take"><a href="spread.py" download>spread.py<span>↓</span></a><a href="spread.ipynb" download>spread.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/spread/spread.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="spread"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · glosten and milgrom (1985), journal of financial economics · glosten-milgrom model notes (two-value version)</span>
+<span>simulated trades, each with separate news · the asset pays $1 on good news, otherwise nothing · lines: start of the run, levels: full run</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
