@@ -37,7 +37,8 @@ export function start(twin, P) {
   const names = Object.keys(P.out), calc = P.kpis.map(c => new Function(...names, "return " + c.value + ";"));
   const kv = r => calc.map(f => f(...names.map(a => r.out[a])));
   const kf = (c, v) => (Math.abs(v) < .5 * Math.pow(10, -c.dec) ? 0 : v).toFixed(c.dec);
-  const tell = (s, A, B) => s.replace(/\{([ab]?)(\d)\}/g, (m, w, i) => kf(P.kpis[i], (w === "a" ? A : B)[i]) + P.kpis[i].unit);
+  const unit = (txt, u, tag = x => x) => !u ? txt : /^[$£€]$/.test(u) ? tag(u) + txt : txt + tag(u);  // $60, 60%
+  const tell = (s, A, B) => s.replace(/\{([ab]?)(\d)\}/g, (m, w, i) => unit(kf(P.kpis[i], (w === "a" ? A : B)[i]), P.kpis[i].unit));
   function labels() {
     for (const n of K) { el[n.name].querySelector(".v").textContent = show(n, k[n.name]); el[n.name].classList.toggle("moved", !same(k[n.name], VIDEO[n.name])); }
     $("#reset").classList.toggle("show", moved);
@@ -46,7 +47,7 @@ export function start(twin, P) {
   }
   function numbers() {
     const B = kv(base), N = kv(now), R = kv(ref), pr = P.predict, pn = byName[pr.knob];
-    P.kpis.forEach((c, i) => { $("#k" + i).innerHTML = kf(c, N[i]) + (c.unit ? `<small>${c.unit}</small>` : "");
+    P.kpis.forEach((c, i) => { $("#k" + i).innerHTML = unit(kf(c, N[i]), c.unit, u => `<small>${u}</small>`);
       const d = N[i] - B[i], h = .5 * Math.pow(10, -c.dec);
       $("#r" + i).textContent = Math.abs(d) < h ? "the video's value" : (d > 0 ? "+" : "−") + kf(c, Math.abs(d)) + " vs the video"; });
     for (const a of names) $("#o-" + a).textContent = now.out[a].toFixed(P.out[a]);
@@ -96,7 +97,7 @@ export function start(twin, P) {
       top += (want - top) * .12;
       g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = "lighter";
       let ys = "";
-      for (let v = S.y.ticks[0]; v <= top + .01 * gap; v += gap) { cloud(grid, pad.l, Y(v), W - pad.r, Y(v), CREAM, 0, 1, .3, .16, 0); ys += `<span style="top:${Y(v) - 14}px">${v.toFixed(yd)}${S.y.unit}</span>`; }
+      for (let v = S.y.ticks[0]; v <= top + .01 * gap; v += gap) { cloud(grid, pad.l, Y(v), W - pad.r, Y(v), CREAM, 0, 1, .3, .16, 0); ys += `<span style="top:${Y(v) - 14}px">${unit(v.toFixed(yd), S.y.unit)}</span>`; }
       yl.innerHTML = ys;
       S.marks.forEach((q, i) => { cloud(mP[i], pad.l, Y(cur.m[i]), W - pad.r, Y(cur.m[i]), INK[q.color], 0, 1, 1.5, .6, t); place($("#" + q.tag), pad.l + 6, Y(cur.m[i]) - 20); });
       const far = moved && to.s.some((s, i) => s.y.some((v, j) => Math.abs(v - b.s[i].y[j]) > .05 * gap));
