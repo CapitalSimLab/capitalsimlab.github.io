@@ -107,8 +107,11 @@ attribute float aB;
 attribute float aF;
 uniform float uTime, uPx, uAngle, uR, uScale, uMotion, uFocus, uAlpha, uIntro;
 uniform float uHover[${N_LOGOS}];
-uniform vec3 uCenter;
+uniform vec3 uCenter, uMin, uSize;
+uniform vec4 uHead;
 uniform mat3 uTilt;
+uniform mat4 uInv;
+uniform sampler2D uMask;
 varying vec3 vColor;
 varying float vAlpha;
 varying float vSoft;
@@ -143,7 +146,15 @@ void main(){
   float k = clamp(uIntro * 1.5 - h3 * 0.5, 0.0, 1.0);
   k = 1.0 - pow(1.0 - k, 3.0);
   l *= mix(4.0, 1.0, k);
-  vec3 p = c + l * uScale * (1.0 + 0.2 * hv) + vec3(0.0, 0.0, 0.16 * hv);
+  // a logo at the back of the ring is drawn smaller than one at the front, more than the lens alone would give
+  vec3 p = c + l * uScale * mix(0.66, 1.14, front) * (1.0 + 0.2 * hv) + vec3(0.0, 0.0, 0.16 * hv);
+  // Vector hides what passes behind him: follow the line of sight to this point back to his own plane and look
+  // up his silhouette there
+  vec3 pl = (uInv * vec4(p, 1.0)).xyz, cl = (uInv * vec4(cameraPosition, 1.0)).xyz;
+  vec2 q = cl.xy + (pl.xy - cl.xy) * cl.z / (cl.z - pl.z);
+  // his head hides a logo outright; his hair and shoulders, which are only a spray of points, dim it
+  float skull = 1.0 - smoothstep(0.86, 1.06, length((q - uHead.xy) / uHead.zw));
+  float hid = max(skull, 0.35 * texture2D(uMask, (q - uMin.xy) / uSize.xy).r) * smoothstep(0.03, -0.09, pl.z) * (1.0 - hv);
   vec4 mv = viewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   float depth = -mv.z;
@@ -165,7 +176,7 @@ void main(){
   float tip = drawn * smoothstep(head - 0.3, head, l0.x) * (1.0 - smoothstep(0.4, 0.5, cyc));
   float live = line * uMotion * (1.0 - hv);
   vColor *= 1.0 + 1.4 * tip * live;
-  vAlpha = a * k * mix(1.0, drawn, live);
+  vAlpha = a * k * mix(1.0, drawn, live) * (1.0 - hid);
   vSoft = clamp(1.0 - (coc - 1.0) * 1.2, 0.15, 0.7);
 }`;
 
@@ -308,7 +319,30 @@ async function start() {
     uTime: vu.uTime, uPx: { value: 1 }, uAngle: { value: 0 }, uR: { value: 1 }, uScale: { value: 0.13 },
     uMotion: vu.uMotion, uFocus: vu.uFocus, uAlpha: { value: 0.75 }, uIntro: { value: 0 }, uHover: { value: hover },
     uCenter: { value: new THREE.Vector3(...L.center) }, uTilt: { value: tilt },
+    uMin: vu.uMin, uSize: vu.uSize, uInv: { value: new THREE.Matrix4() }, uMask: { value: null },
+    uHead: { value: new THREE.Vector4(0.0 - V.pivot[0], 0.25 - V.pivot[1], 0.29, 0.5) }, // his skull and face, as an ellipse about the pivot
   };
+  // Vector's silhouette, splatted from his first points: what the logos pass behind
+  const MW = 128, MH = 160, mask = new Uint8Array(MW * MH);
+  {
+    const acc = new Float32Array(MW * MH), n = V.chunks[0].count;
+    for (let i = 0; i < n; i++) {
+      if (((flg[i] >> 2) & 7) === 5) continue; // not the lens glow
+      const x = Math.min(MW - 1, (pos[i * 3] / 65535) * MW | 0), y = Math.min(MH - 1, (pos[i * 3 + 1] / 65535) * MH | 0);
+      acc[y * MW + x] += 1;
+    }
+    const blur = new Float32Array(MW * MH);
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
+      let t = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) t += acc[(y + dy) * MW + x + dx];
+      blur[y * MW + x] = t / 9;
+    }
+    for (let i = 0; i < mask.length; i++) mask[i] = Math.min(255, blur[i] * 110);
+    const tex = new THREE.DataTexture(mask, MW, MH, THREE.RedFormat);
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    lu.uMask.value = tex;
+  }
   let logoT = -1; // when the logos arrived, on the scene's clock
   logoBuf.then((buf) => {
     const ls = split(buf, L.count);
@@ -347,10 +381,13 @@ async function start() {
     renderer.setSize(W, H, false);
     const aspect = W / H;
     const portrait = aspect < 0.9;
-    ringR = portrait ? 0.57 : 1.02;
-    logoScale = portrait ? 0.095 : 0.125;
-    tiltX = portrait ? 1.1 : 0.62;
-    const visH = Math.max(2.3, (portrait ? 1.54 : 1.72) / aspect, (2 * ringR + 4.2 * logoScale) / aspect);
+    // on a phone the ring is as wide as the screen allows and sits a little lower, tilted so its far side
+    // climbs behind his hair and its near side passes his collar
+    ringR = portrait ? 0.64 : 1.02;
+    logoScale = portrait ? 0.1 : 0.125;
+    tiltX = portrait ? 0.74 : 0.62;
+    center.y = lu.uCenter.value.y = L.center[1] - (portrait ? 0.1 : 0);
+    const visH = Math.max(2.3, (portrait ? 1.54 : 1.72) / aspect, (2 * ringR + 3.4 * logoScale) / aspect);
     const dist = visH / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.aspect = aspect;
     camera.position.set(0, 0, dist);
@@ -476,7 +513,7 @@ async function start() {
   })();
 
   // ---- frame loop
-  const proj = new THREE.Vector3();
+  const proj = new THREE.Vector3(), ptL = new THREE.Vector3(), camL = new THREE.Vector3(), hidden = new Float32Array(N_LOGOS);
   let last = performance.now(), time = 0, intro = 0, slow = 0, frames = 0, running = true, raf = 0;
   const HEAD = V.pivot;
   vector.position.set(0, 0, 0);
@@ -562,6 +599,9 @@ async function start() {
     }
     lu.uAngle.value = ring.angle;
 
+    vector.updateMatrixWorld();
+    lu.uInv.value.copy(vector.matrixWorld).invert();
+    camL.copy(camera.position).applyMatrix4(lu.uInv.value);
     // hit targets follow the logos; hover state eases
     for (let i = 0; i < N_LOGOS; i++) {
       const on = i === hovered || i === focused ? 1 : 0;
@@ -569,11 +609,23 @@ async function start() {
       const a = ring.angle + i * STEP;
       proj.set(Math.sin(a) * ringR, 0, Math.cos(a) * ringR).applyMatrix3(tilt).add(center);
       const z = proj.z - center.z;
+      const front = Math.min(1, Math.max(0, (z + ringR) / (2 * ringR)));
+      const near = front * front * (3 - 2 * front);
+      // a logo that is behind him cannot be tapped through him (same test as the shader's)
+      ptL.copy(proj).applyMatrix4(lu.uInv.value);
+      const t = camL.z / (camL.z - ptL.z);
+      const mu = (camL.x + (ptL.x - camL.x) * t - vu.uMin.value.x) / V.size[0], mv = (camL.y + (ptL.y - camL.y) * t - vu.uMin.value.y) / V.size[1];
+      const hx = camL.x + (ptL.x - camL.x) * t, hy = camL.y + (ptL.y - camL.y) * t, hd = lu.uHead.value;
+      const skull = Math.min(1, Math.max(0, (1.06 - Math.hypot((hx - hd.x) / hd.z, (hy - hd.y) / hd.w)) / 0.2));
+      const cover = Math.max(skull, mu < 0 || mu >= 1 || mv < 0 || mv >= 1 ? 0 : 0.35 * mask[(mv * MH | 0) * MW + (mu * MW | 0)] / 255);
+      const hid = cover * Math.min(1, Math.max(0, (0.03 - ptL.z) / 0.12)) * (1 - hover[i]);
       proj.project(camera);
       const x = (proj.x * 0.5 + 0.5) * W, y = (-proj.y * 0.5 + 0.5) * H;
-      const s = Math.max(48, (logoScale * 2.5 * pxUnit) / dpr) / 64;
+      const s = Math.max(44, (logoScale * (0.66 + 0.48 * near) * 2.5 * pxUnit) / dpr) / 64;
       anchors[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
       anchors[i].style.zIndex = String(10 + Math.round(z * 5));
+      anchors[i].style.pointerEvents = hid > 0.5 ? 'none' : '';
+      hidden[i] = hid;
     }
 
     renderer.render(scene, camera);
@@ -602,7 +654,7 @@ async function start() {
   }
   document.addEventListener('visibilitychange', () => setRunning(!document.hidden));
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setRunning(false); fail(); });
-  if (DEBUG) window.__dbg = { look, ring, mouse, vu, lu, hover, fades, frame, hold, set hovered(i) { hovered = i; }, get tier() { return tier; }, get dpr() { return dpr; } };
+  if (DEBUG) window.__dbg = { look, ring, mouse, vu, lu, hover, fades, frame, hold, hidden, set hovered(i) { hovered = i; }, get tier() { return tier; }, get dpr() { return dpr; } };
   raf = requestAnimationFrame(frame);
 }
 
