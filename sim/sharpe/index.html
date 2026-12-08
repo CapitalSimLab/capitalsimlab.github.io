@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sharpe Ratio Test: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag the number of assets and the shared error, and watch a Sharpe ratio test reject the truth. Simulated live in your browser, with the Python behind it. Education only.">
+<meta property="og:title" content="Sharpe Ratio Test: play with the simulation">
+<meta property="og:description" content="More assets can mean more false rejections. Drag the number of assets and the shared error to see how often the test rejects the truth.">
+<meta property="og:image" content="https://capitalsimlab.github.io/sim/sharpe/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.github.io/sim/sharpe/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="the_5_sharpe_test_that_s_wrong_42_of_the_20261206_192413">
+<link rel="canonical" href="https://capitalsimlab.github.io/sim/sharpe/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="sharpe.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="sharpe.py" style="color:#ffb347">sharpe.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sim 005</a><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>sharpe ratio test</h1>
+<p id="thesis">more assets, more false rejections</p>
+</div>
+
+<section id="plots" class="even">
+<div id="kpis">
+<div class="kpi"><span class="mic" data-say="{count}">{count}</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi put"><span class="mic">500 assets</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">extra at 500</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">one example · average error vs the band</div><div class="cv"><canvas></canvas>
+<span class="tag t-bronze" id="p0-m0">no error</span><span class="tag t-dim" id="p0-vid">the video</span><span class="tag t-blue" id="p0-s0">test&#x27;s band</span><span class="tag t-blue" id="p0-s1"></span><span class="tag t-cream" id="p0-s2">average error</span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>50</span><span>200</span><span>350</span><span>500</span></div></div>
+<div class="pane"><div class="plot line" id="p1"><div class="mic">same example · the shared error stays</div><div class="cv"><canvas></canvas>
+<span class="tag t-bronze" id="p1-m0">no error</span><span class="tag t-cream" id="p1-m1">shared error</span><span class="tag t-dim" id="p1-vid">the video</span><span class="tag t-blue" id="p1-s0">test&#x27;s band</span><span class="tag t-blue" id="p1-s1"></span><span class="tag t-cream" id="p1-s2">average error</span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>50</span><span>200</span><span>350</span><span>500</span></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-sand" id="kn-count"><span class="mic">the test averages</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How many assets the first test averages"></label>
+<label class="knob k-ember" id="kn-shared_size"><span class="mic">shared error&#x27;s typical size</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Typical size of the shared error, as a percentage of one asset&#x27;s own noise"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">The test promises to reject the truth only 5% of the time. Go from 50 assets to <b>200 assets</b>. What happens to how often it rejects the truth?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">sharpe.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-rate_50"></span> <span id="o-rate_500"></span><small>400k tests here · 400k in the video</small></div>
+<div class="take"><a href="sharpe.py" download>sharpe.py<span>↓</span></a><a href="sharpe.ipynb" download>sharpe.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/sharpe/sharpe.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="sharpe"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · barendse &amp; cheng (2026), arxiv preprint</span>
+<span>big numbers: how often the test rejects the truth · errors are % of one asset's own noise · the shared error's size is our choice · the charts show one simulated example, not a typical path</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
