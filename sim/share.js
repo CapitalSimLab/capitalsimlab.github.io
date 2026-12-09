@@ -127,6 +127,11 @@ function stage() {
   });
 }
 
+// the best container this browser records: mp4 (H.264) first, which TikTok takes everywhere, then webm
+const kind = () => typeof MediaRecorder === "undefined" ? "" :
+  ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+    .find(t => MediaRecorder.isTypeSupported(t)) || "";
+
 // frames are pushed on a steady clock (not on screen refreshes), and counted: TikTok refuses video under 23 fps
 function recorder(d, onTick, onDone) {
   const cv = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = cv.getContext("2d");
