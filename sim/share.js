@@ -132,8 +132,95 @@ const kind = () => typeof MediaRecorder === "undefined" ? "" :
   ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
     .find(t => MediaRecorder.isTypeSupported(t)) || "";
 
-// frames are pushed on a steady clock (not on screen refreshes), and counted: TikTok refuses video under 23 fps
-function recorder(d, onTick, onDone) {
+// ------------------------------------------------------------------------------------------------ recording
+// A browser hands out timer ticks unevenly (15 a second on a busy or power-saving machine, none while the sim
+// recomputes), so a clip recorded off the screen's own rate can fall under TikTok's 23 fps. Where the browser can
+// encode video itself (WebCodecs: Chrome, Edge, Safari 16.4+, Firefox 130+), the clip is written at a constant 30 fps:
+// every 1/30 s slot gets a frame, and a slot the browser was too busy to paint repeats the last picture, so the
+// clip always plays at 30 fps and at real speed. Elsewhere MediaRecorder records what the screen shows.
+const AVC = ["avc1.640028", "avc1.4d0028", "avc1.42e028"];   // H.264 High, Main, Baseline at level 4.0 (1080x1920 @ 30)
+async function encoderConfig() {
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") return null;
+  for (const codec of AVC) {
+    const c = { codec, width: W, height: H, bitrate: BPS, framerate: FPS, avc: { format: "avc" }, latencyMode: "quality" };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch {}
+  }
+  return null;
+}
+const canRecord = async () => !!(await encoderConfig()) || !!(kind() && HTMLCanvasElement.prototype.captureStream);
+
+// the clip at a constant FPS, encoded to H.264 and written as an mp4; onDone(blob, seconds, fps, paints a second)
+function constantRate(d, config, onTick, onDone, onFail) {
+  const cv = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = cv.getContext("2d");
+  const samples = []; let avcC = null, failed = null;
+  const enc = new VideoEncoder({ error: e => (failed = e), output: (chunk, meta) => {
+    if (meta && meta.decoderConfig && meta.decoderConfig.description) avcC = new Uint8Array(meta.decoderConfig.description.buffer || meta.decoderConfig.description).slice();
+    const b = new Uint8Array(chunk.byteLength); chunk.copyTo(b); samples.push({ b, key: chunk.type === "key" }); } });
+  enc.configure(config);
+  const t0 = performance.now(), last = MAX_S * FPS, us = 1e6 / FPS; let slot = 0, paints = 0, done = false, clock, tick;
+  const step = () => {
+    if (done) return;
+    const due = Math.min(Math.floor((performance.now() - t0) / 1000 * FPS) + 1, last);
+    if (due > slot) {
+      try { frame(g, d); } catch (e) { console.error(e); } paints++;
+      for (; slot < due; slot++) { const f = new VideoFrame(cv, { timestamp: Math.round(slot * us), duration: Math.round(us) });
+        enc.encode(f, { keyFrame: slot % (2 * FPS) === 0 }); f.close(); }
+    }
+    if (slot >= last) stop();
+  };
+  async function stop() {
+    if (done) return; done = true; clearInterval(clock); clearInterval(tick);
+    try {
+      await enc.flush(); enc.close();
+      if (failed) throw failed;
+      if (!avcC || !samples.length) throw new Error("the browser's video encoder gave nothing back");
+      const secs = slot / FPS;
+      onDone(mp4(samples, avcC, W, H, FPS), secs, FPS, paints / Math.max(secs, 1 / FPS));
+    } catch (e) { onFail(e); }
+  }
+  step(); clock = setInterval(step, 1000 / FPS);
+  tick = setInterval(() => onTick((performance.now() - t0) / 1000), 250);
+  return { stop };
+}
+
+// a plain (non-fragmented) mp4 with one H.264 track, every sample in one chunk, the index (moov) before the data so
+// it can play while it loads: ftyp, moov, mdat
+export function mp4(samples, avcC, w, h, fps) {
+  const n = samples.length, scale = fps * 1000, delta = 1000, ms = Math.round(n * 1000 / fps);
+  const u32 = v => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255], u16 = v => [(v >>> 8) & 255, v & 255];
+  const str = s => [...s].map(c => c.charCodeAt(0)), zeros = k => new Array(k).fill(0);
+  const cat = parts => { const len = parts.reduce((a, p) => a + p.length, 0), out = new Uint8Array(len); let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; } return out; };
+  const box = (type, ...parts) => { const body = cat(parts.map(p => p instanceof Uint8Array ? p : Uint8Array.from(p)));
+    return cat([Uint8Array.from([...u32(body.length + 8), ...str(type)]), body]); };
+  const full = (type, flags, ...parts) => box(type, [0, ...u32(flags).slice(1)], ...parts);
+  const matrix = [...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x40000000)];
+  const keys = samples.map((s, i) => s.key ? i + 1 : 0).filter(Boolean);
+  const moov = offset => box("moov",
+    full("mvhd", 0, u32(0), u32(0), u32(1000), u32(ms), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2)),
+    box("trak",
+      full("tkhd", 3, u32(0), u32(0), u32(1), u32(0), u32(ms), zeros(8), u16(0), u16(0), u16(0), u16(0), matrix, u32(w << 16), u32(h << 16)),
+      box("mdia",
+        full("mdhd", 0, u32(0), u32(0), u32(scale), u32(n * delta), u16(0x55c4), u16(0)),
+        full("hdlr", 0, u32(0), str("vide"), zeros(12), str("VideoHandler"), [0]),
+        box("minf",
+          full("vmhd", 1, zeros(8)),
+          box("dinf", full("dref", 0, u32(1), full("url ", 1))),
+          box("stbl",
+            full("stsd", 0, u32(1), box("avc1", zeros(6), u16(1), zeros(16), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0),
+              u16(1), zeros(32), u16(0x18), u16(0xffff), box("avcC", avcC))),
+            full("stts", 0, u32(1), u32(n), u32(delta)),
+            full("stss", 0, u32(keys.length), ...keys.map(u32)),
+            full("stsc", 0, u32(1), u32(1), u32(n), u32(1)),
+            full("stsz", 0, u32(0), u32(n), ...samples.map(s => u32(s.b.length))),
+            full("stco", 0, u32(1), u32(offset)))))));
+  const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
+  const head = ftyp.length + moov(0).length + 8, data = cat(samples.map(s => s.b));
+  return new Blob([ftyp, moov(head), Uint8Array.from([...u32(data.length + 8), ...str("mdat")]), data], { type: "video/mp4" });
+}
+
+// elsewhere: MediaRecorder, frames pushed on a steady clock and counted (TikTok refuses video under 23 fps)
+function screenRate(d, onTick, onDone) {
   const cv = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = cv.getContext("2d");
   const type = kind(), stream = cv.captureStream(0), track = stream.getVideoTracks()[0];
   const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: BPS });
@@ -141,7 +228,7 @@ function recorder(d, onTick, onDone) {
   rec.ondataavailable = e => e.data.size && bits.push(e.data);
   rec.onstop = () => { clearInterval(clock); clearInterval(tick); stream.getTracks().forEach(t => t.stop());
     const secs = (performance.now() - t0) / 1000;
-    onDone(new Blob(bits, { type: type.split(";")[0] }), secs, frames / secs); };
+    onDone(new Blob(bits, { type: type.split(";")[0] }), secs, frames / secs, frames / secs); };
   const paintOne = () => { try { frame(g, d); } catch (e) { console.error(e); } if (track.requestFrame) track.requestFrame(); frames++; };
   paintOne(); rec.start(1000);
   clock = setInterval(paintOne, 1000 / FPS);
@@ -200,7 +287,7 @@ export function mount() {
   document.body.append(box);
   const bar = Object.assign(document.createElement("div"), { id: "tt-rec", innerHTML: '<i></i><span>rec 0:00</span><button>stop</button>' });
   document.body.append(bar);
-  let clip = null, url = null, secs = 0, fps = 0, creator = null, from = null;
+  let clip = null, url = null, secs = 0, fps = 0, rate = 0, creator = null, from = null;
 
   const show = on => { box.classList.toggle("open", on); if (on) { from = document.activeElement; setTimeout(() => ($("button,select,textarea,video", body) || $("#tt-x")).focus(), 60); } else if (from) from.focus(); };
   open.addEventListener("click", () => { show(true); clip ? preview() : intro(); });
@@ -211,8 +298,8 @@ export function mount() {
   const err = (e, back) => { say(`<p class="say bad">${esc(e.message || e)}</p><div class="go"><button id="tt-back">← back</button></div>`);
     $("#tt-back").onclick = back; };
 
-  function intro() {
-    if (!kind() || !HTMLCanvasElement.prototype.captureStream) return say(`<p class="say">this browser can't record the page. chrome, edge, firefox and safari 17 or newer can.</p>`);
+  async function intro() {
+    if (!(await canRecord())) return say(`<p class="say">this browser can't record the page. chrome, edge, firefox and safari 17 or newer can.</p>`);
     say(`<p class="say">record up to ${MAX_S} seconds of you moving the sliders: the numbers, the plots and the knobs, exactly as they move on your screen. you can watch the clip before anything leaves this page.</p>
 <div class="go"><button class="hot" id="tt-start">start recording</button></div>`);
     $("#tt-start").onclick = record;
@@ -220,20 +307,23 @@ export function mount() {
 
   async function record() {
     say(`<p class="say">getting ready to record…</p>`);
-    let st; try { st = await stage(); } catch (e) { return err(e, intro); }
+    let st, config; try { [st, config] = await Promise.all([stage(), encoderConfig()]); } catch (e) { return err(e, intro); }
     show(false); bar.classList.add("on"); document.body.classList.add("tt-recording");
     const label = $("span", bar), stop = $("button", bar);
-    const r = recorder(st.doc, s => (label.textContent = `rec ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`), (blob, s, f) => {
-      st.done(); bar.classList.remove("on"); document.body.classList.remove("tt-recording");
-      if (url) URL.revokeObjectURL(url);
-      clip = blob; secs = s; fps = f; url = URL.createObjectURL(blob); show(true); preview(); });
+    const end = () => { st.done(); bar.classList.remove("on"); document.body.classList.remove("tt-recording"); };
+    const onTick = s => (label.textContent = `rec ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`);
+    const onDone = (blob, s, f, painted) => { end(); if (url) URL.revokeObjectURL(url);
+      clip = blob; secs = s; fps = f; rate = painted; url = URL.createObjectURL(blob); show(true); preview(); };
+    const r = config ? constantRate(st.doc, config, onTick, onDone, e => { end(); show(true); err(e, intro); })
+      : screenRate(st.doc, onTick, onDone);
     stop.onclick = () => r.stop();
   }
 
   function preview() {
     const short = secs < MIN_S, slow = fps < 24;   // TikTok: at least 3 s and 23 frames a second
+    const choppy = !slow && rate < 12;   // a constant-rate clip is always 30 fps, but a busy page repeats frames
     say(`<video id="tt-vid" src="${url}" controls loop muted autoplay playsinline></video>
-<p class="say small">${secs.toFixed(1)} s · ${(clip.size / 1048576).toFixed(1)} MB · ${esc(clip.type)}${short ? ` · <b class="bad">too short: tiktok needs at least ${MIN_S} s</b>` : ""}${slow ? ` · <b class="bad">only ${fps.toFixed(0)} frames a second (tiktok needs 23): keep this tab in front and record again</b>` : ""}</p>
+<p class="say small">${secs.toFixed(1)} s · ${(clip.size / 1048576).toFixed(1)} MB · ${esc(clip.type)}${short ? ` · <b class="bad">too short: tiktok needs at least ${MIN_S} s</b>` : ""}${slow ? ` · <b class="bad">only ${fps.toFixed(0)} frames a second (tiktok needs 23): keep this tab in front and record again</b>` : ""}${choppy ? ` · <b class="bad">the page was busy, so the clip looks choppy: close other tabs and record again for a smoother one</b>` : ""}</p>
 <div class="go"><button id="tt-again">record again</button><a id="tt-save" href="${url}" download="my-run.${clip.type.includes("webm") ? "webm" : "mp4"}">download</a><button class="hot" id="tt-next" ${short || slow ? "disabled" : ""}>post to tiktok →</button></div>`);
     $("#tt-again").onclick = record;
     $("#tt-next").onclick = () => (store.get() ? compose() : connect());
@@ -334,4 +424,4 @@ export function mount() {
   }
 }
 
-mount();
+if (typeof document !== "undefined") mount();
