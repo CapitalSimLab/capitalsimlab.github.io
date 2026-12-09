@@ -8,9 +8,9 @@ body{display:flex;align-items:center;justify-content:center;-webkit-tap-highligh
 #links svg{width:100%;height:100%;fill:#f3ead8;opacity:.82;transition:opacity .2s,fill .2s}
 #links a:hover svg,#links a:focus-visible svg{opacity:1;fill:#ffb347}
 #links a[data-sim] svg{fill:#ffb347;opacity:1}
-#privacy{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:18px;height:18px;padding:13px;opacity:.28;transition:opacity .2s;outline:0}
-#privacy svg{display:block;width:100%;height:100%;fill:#f3ead8}
-#privacy:hover,#privacy:focus-visible{opacity:.85}
+#privacy{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;padding:10px 4px;font:10px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.18em;color:#f3ead8}
+#privacy a{color:inherit;text-decoration:none;opacity:.4;transition:opacity .2s;outline:0}#privacy i{font-style:normal;opacity:.25}
+#privacy a:hover,#privacy a:focus-visible{opacity:.9}
 
 /* While the scene loads the links stay hidden behind a small pulse; they show only if it cannot run. */
 .js:not(.gl):not(.nogl) #links{visibility:hidden}
