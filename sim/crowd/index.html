@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stock Signals for Sale: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag the edge, the stock&#x27;s daily trading and the fee, and watch a crowd use up a trading signal. A model with assumed inputs, with the Python behind every number. Education only.">
+<meta property="og:title" content="Stock Signals for Sale: play with the simulation">
+<meta property="og:description" content="Crowds shrink edges and grow fees. Drag the edge and watch how many subscribers it takes to use it up.">
+<meta property="og:image" content="https://capitalsimlab.github.io/sim/crowd/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.github.io/sim/crowd/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="if_the_edge_works_why_is_it_for_sale_acr_20261207_192710">
+<link rel="canonical" href="https://capitalsimlab.github.io/sim/crowd/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="crowd.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="crowd.py" style="color:#ffb347">crowd.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sim 006</a><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>stock signals for sale</h1>
+<p id="thesis">if a trading signal works, why sell it?</p>
+</div>
+
+<section id="plots" class="one">
+<div id="kpis">
+<div class="kpi"><span class="mic">$ each, at 100</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi put"><span class="mic">crowd at zero</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">$ fees a month</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">average profit per alert, before fees</div><div class="cv"><canvas></canvas>
+<span class="tag t-cream" id="p0-m0"></span><span class="tag t-dim" id="p0-vid">the video</span><span class="tag t-blue" id="p0-s0"></span><span class="tag t-ember" id="p0-s1"></span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>0</span><span>200</span><span>400</span><span>600</span><span>800</span><span>1,000</span></div></div>
+</section>
+
+<section id="knobs" class="k3">
+<div class="mic">now move something</div>
+<label class="knob k-amber" id="kn-edge"><span class="mic">the alert&#x27;s edge</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Expected profit of the alert before trading costs"></label>
+<label class="knob k-sand" id="kn-volume"><span class="mic">the stock trades</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Dollars of the stock traded each day"></label>
+<label class="knob k-ember" id="kn-fee"><span class="mic">the seller charges</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Monthly fee per subscriber"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Make the edge <b>stronger, 1.2% instead of 1%</b>. The crowd still grows until its average trading profit is zero. What happens to the seller's monthly fees at that point?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">they rise</button><button data-g="flat">nothing</button><button data-g="down">they fall</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">crowd.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-few"></span> <span id="o-even"></span> <span id="o-income"></span><small>the same arithmetic as the video</small></div>
+<div class="take"><a href="crowd.py" download>crowd.py<span>↓</span></a><a href="crowd.ipynb" download>crowd.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/crowd/crowd.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="crowd"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · mclean &amp; pontiff (2016) · sato &amp; kanazawa (2024)</span>
+<span>a model with assumed inputs, not measured data · everyone buys the same small stock with $2,000 orders</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
