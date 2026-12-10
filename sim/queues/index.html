@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stock Order Book Odds: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag the bid queue and how the two queues move together, and watch the odds of an uptick shift. Simulated order books, live in your browser, with the Python behind every number. Education only.">
+<meta property="og:title" content="Stock Order Book Odds: play with the simulation">
+<meta property="og:description" content="The odds the price rises next depend on more than the bid&#x27;s share of the book. Drag the bid queue and the queues&#x27; correlation and watch the uptick odds move.">
+<meta property="og:image" content="https://capitalsimlab.github.io/sim/queues/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.github.io/sim/queues/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="a_3_1_order_book_isn_t_75_odds_with_a_bi_20261208_071332">
+<link rel="canonical" href="https://capitalsimlab.github.io/sim/queues/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="queues.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="queues.py" style="color:#ffb347">queues.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sim 008</a><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>stock order book odds</h1>
+<p id="thesis">what sets the chance the price rises next?</p>
+</div>
+
+<section id="plots" class="one">
+<div id="kpis">
+<div class="kpi"><span class="mic">fixed total</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi"><span class="mic">independent</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic" data-say="real · −{rho}">real · −{rho}</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">share of books ending in an uptick</div><div class="cv"><canvas></canvas>
+<span class="tag t-amber" id="p0-d0">75%</span><span class="tag t-amber" id="p0-m0">model 80%</span><span class="tag t-amber" id="p0-g0">why the gap?</span><span class="tag t-dim" id="p0-vid">the video</span><span class="tag t-blue" id="p0-s0"></span><span class="tag t-cream" id="p0-s1"></span>
+<div class="yl"></div></div></div>
+<div class="xl at"><span style="left:calc(30px + (100% - 44px) * 0.2462)">25</span><span style="left:calc(30px + (100% - 44px) * 0.4975)">50</span><span style="left:calc(30px + (100% - 44px) * 0.7487)">75</span><span style="left:calc(30px + (100% - 44px) * 1.0000)">100</span></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-amber" id="kn-bid"><span class="mic">customers in the bid queue</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Number of customers waiting to buy"></label>
+<label class="knob k-sand" id="kn-rho"><span class="mic">correlation of the queues</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Correlation between changes in the bid and ask queues"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Make the queues <b>nearly opposite</b>, a correlation of −0.9. What happens to the model's uptick chance?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">queues.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-swap"></span> <span id="o-apart"></span> <span id="o-real"></span><small>200k queues here · 200k in the video</small></div>
+<div class="take"><a href="queues.py" download>queues.py<span>↓</span></a><a href="queues.ipynb" download>queues.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/queues/queues.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="queues"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · avellaneda, reed &amp; stoikov (2011) · our arithmetic from the formula in yang &amp; zhu (2015) · yang &amp; zhu (2015)</span>
+<span>simulated order books, bid 12 and ask 4 customers of 100 shares · dashed level: avellaneda, reed &amp; stoikov (2011)</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
