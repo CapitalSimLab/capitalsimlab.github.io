@@ -14,6 +14,7 @@
 <link rel="icon" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../sim/sim.css">
+<link rel="stylesheet" href="../sim/hub.css">
 <script>
 // count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
 (function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
@@ -22,24 +23,26 @@
 </script>
 <script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
-<body class="hub">
+<body class="hub strats">
 <canvas id="dust" aria-hidden="true"></canvas>
 <main>
 <header id="top"><a id="home" href="../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><span class="no">strats</span></header>
+<nav class="switch" aria-label="Sims and strats"><a class="s-sims" href="../sim/"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 10h28M3 24h28"/><circle cx="22" cy="10" r="4"/><circle cx="11" cy="24" r="4"/></svg><b>sims</b><i>play the idea from a short: move the sliders, watch it change</i><em><span class="ct"></span><span class="go">switch</span></em></a><a class="s-strats" href="./" aria-current="page"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M12 8l-8 9 8 9M22 8l8 9-8 9"/></svg><b>strats</b><i>run a whole strategy from a short: python you download</i><em><span class="ct"></span><span class="go">you are here</span></em></a></nav>
 <div id="head">
 <h1>take the strats</h1>
-<p id="thesis">every strategy short's whole backtest, as code you can run</p>
+<p id="thesis">each one is the whole trading strategy from a strategy short: the backtest, its results and its limits, as one python file you can download, run and build on.</p>
 </div>
-<nav class="tabs" aria-label="Sims and strats"><a href="../sim/">sims</a><a href="./" aria-current="page">strats</a></nav>
-<p class="what">sims: move the sliders and watch the idea from a short play out. strats: a whole trading strategy from a short, as code you can download and run.</p>
 
 <section id="list">
 <div class="mic">newest first</div>
+<div class="grid">
 <a class="row" href="fda/"><span class="n">001</span><span class="t">fda clearance stock trick</span><span class="go">get the code →</span><span class="d">why can a better past average mislead?</span></a>
 <!-- rows -->
+<a class="next" href="#signup"><span>a new strat lands with every strategy short.</span><b>get it by email →</b></a>
+</div>
 </section>
 
-<section>
+<section id="signup">
 <div class="mic">one new sim or strat a week, with its code</div>
 <form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="strats"><button>send →</button></form>
 <p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
@@ -50,5 +53,6 @@
 </footer>
 </main>
 <script type="module">import { dust, mail } from "../sim/common.js"; dust(document.querySelector("#dust")); mail(document.querySelector("#mail"), "strats");</script>
+<script type="module" src="../sim/hub.js"></script>
 </body>
 </html>
