@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Strats · Capital Sim Lab</title>
+<meta name="description" content="Whole trading strategies from Capital Sim Lab's shorts, as Python you can download, run and build on. Education only.">
+<meta property="og:title" content="Capital Sim Lab: strats">
+<meta property="og:description" content="Every strategy short's whole backtest, as code you can run.">
+<meta property="og:image" content="https://capitalsimlab.github.io/strats/fda/og.png">
+<meta property="og:url" content="https://capitalsimlab.github.io/strats/">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://capitalsimlab.github.io/strats/">
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim/sim.css">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="hub">
+<canvas id="dust" aria-hidden="true"></canvas>
+<main>
+<header id="top"><a id="home" href="../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><span class="no">strats</span></header>
+<div id="head">
+<h1>take the strats</h1>
+<p id="thesis">every strategy short's whole backtest, as code you can run</p>
+</div>
+<nav class="tabs" aria-label="Sims and strats"><a href="../sim/">sims</a><a href="./" aria-current="page">strats</a></nav>
+<p class="what">sims: move the sliders and watch the idea from a short play out. strats: a whole trading strategy from a short, as code you can download and run.</p>
+
+<section id="list">
+<div class="mic">newest first</div>
+<a class="row" href="fda/"><span class="n">001</span><span class="t">fda clearance stock trick</span><span class="go">get the code →</span><span class="d">why can a better past average mislead?</span></a>
+<!-- rows -->
+</section>
+
+<section>
+<div class="mic">one new sim or strat a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="strats"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>education only, not financial advice · <a href="../privacy.html">privacy</a></span>
+</footer>
+</main>
+<script type="module">import { dust, mail } from "../sim/common.js"; dust(document.querySelector("#dust")); mail(document.querySelector("#mail"), "strats");</script>
+</body>
+</html>

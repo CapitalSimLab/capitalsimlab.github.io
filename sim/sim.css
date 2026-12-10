@@ -208,3 +208,11 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
   #knobs.k1{grid-template-columns:minmax(0,1fr)}#knobs.k1>.mic{grid-column:1}#knobs.k1 #reset{grid-column:1}
   #knobs.k2{grid-template-columns:repeat(2,minmax(0,1fr))}#knobs.k2>.mic{grid-column:1}#knobs.k2 #reset{grid-column:2}
 }
+
+/* the two hubs: sims and strats, side by side */
+.tabs{display:flex;gap:6px;margin:30px 0 0;font-size:12px;letter-spacing:.16em}
+.tabs a{padding:10px 16px;border:1px solid rgba(243,234,216,.16);border-radius:999px;opacity:.6;transition:opacity .2s,color .2s,border-color .2s}
+.tabs a:hover{opacity:.95}
+.tabs a[aria-current=page]{opacity:1;color:#000;background:var(--amber);border-color:var(--amber)}
+.tabs a small{font-size:10px;margin-left:8px;opacity:.6}
+.tabs + p.what{margin:14px 0 0;font-size:12.5px;line-height:1.6;opacity:.6;max-width:60ch}

@@ -1,5 +1,5 @@
 # FDA Clearance Stock Trick: the program on screen in the short. Run fda_510k.py first: it writes the data file this reads.
-# https://capitalsimlab.github.io/sim/fda/
+# https://capitalsimlab.github.io/strats/fda/
 # Education only, not financial advice.
 
 import numpy as np
