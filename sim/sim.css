@@ -180,6 +180,75 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
   #more-x:hover{opacity:1;color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.7)}
 }
 
+/* share your run to tiktok (sim/share.js): the same black sheet with an amber hairline as the newsletter popup */
+#tt-open{margin-left:auto;color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.55);letter-spacing:inherit;transition:text-shadow .25s}
+#tt-open:hover{text-shadow:0 0 16px rgba(255,179,71,1)}
+#tt-open~#more-open,#tt-open~#watch{margin-left:14px}
+@media (max-width:420px){#tt-open .long{display:none}}
+#tt{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+#tt.open{opacity:1;visibility:visible}
+#tt .card{position:relative;width:min(520px,94vw);max-height:92vh;overflow:auto;padding:30px 34px 26px;background:#000;
+  box-shadow:0 0 0 1px rgba(243,234,216,.1),0 0 90px rgba(255,179,71,.1);transform:translateY(10px);transition:transform .28s}
+#tt .card:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,var(--amber),rgba(255,179,71,0));box-shadow:0 0 12px rgba(255,179,71,.7)}
+#tt.open .card{transform:none}
+#tt .x{position:absolute;right:14px;top:10px;padding:10px;font-size:20px;line-height:1;opacity:.5}
+#tt .x:hover{opacity:1;color:var(--amber)}
+#tt .say{max-width:none}#tt .say.small,#tt small{font-size:11px;letter-spacing:.06em;opacity:.55;line-height:1.5}
+#tt .say a{color:var(--amber)}#tt .bad,#tt b.bad{color:var(--ember);opacity:1}
+#tt video{display:block;width:auto;max-width:100%;height:46vh;max-height:420px;margin:16px auto 0;background:#050505;box-shadow:0 0 0 1px rgba(243,234,216,.12)}
+#tt video.small{height:24vh;max-height:220px}
+#tt .go{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:20px;font-size:12px;letter-spacing:.16em}
+#tt .go>button,#tt .go>a,#tt .go>span>button{padding:8px 0;opacity:.6;transition:opacity .25s,color .25s,text-shadow .25s}
+#tt .go>button:hover,#tt .go>a:hover{opacity:1;color:var(--amber)}
+#tt .go .hot{margin-left:auto;opacity:1;color:var(--amber);text-shadow:0 0 14px rgba(255,179,71,.6)}
+#tt .go>span{margin-left:auto}
+#tt button:disabled{opacity:.25!important;cursor:not-allowed;text-shadow:none!important}
+#tt .who{display:flex;align-items:center;gap:12px;margin-top:16px}
+#tt .who img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,179,71,.5)}
+#tt .who .nick{font-size:14px;letter-spacing:.04em}#tt .who button{margin-left:auto;font-size:10px;letter-spacing:.16em;opacity:.5}
+#tt .who button:hover{opacity:1;color:var(--ember)}
+#tt .fld{display:block;margin-top:18px}#tt .fld>.mic{display:block;margin-bottom:8px}
+#tt .fld small{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+#tt .fld small button{color:var(--amber);opacity:.9}
+#tt textarea,#tt select{width:100%;font:inherit;font-size:13px;letter-spacing:.03em;color:var(--cream);background:#050505;border:0;border-bottom:1px solid rgba(255,179,71,.6);padding:8px 2px;resize:vertical;caret-color:var(--amber)}
+#tt select{appearance:none;-webkit-appearance:none;cursor:pointer;background:#050505 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6' fill='%23ffb347'/%3E%3C/svg%3E") no-repeat right 4px center}
+#tt select:invalid{color:rgba(243,234,216,.45)}#tt option{background:#000;color:var(--cream)}
+#tt .chk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;font-size:13px;letter-spacing:.06em;cursor:pointer}
+#tt .chk small{flex-basis:100%;margin:0 0 0 26px}
+#tt .chk input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid rgba(243,234,216,.4);display:grid;place-items:center;cursor:pointer}
+#tt .chk input:checked{border-color:var(--amber);box-shadow:0 0 10px rgba(255,179,71,.5)}
+#tt .chk input:checked:after{content:"";width:8px;height:8px;background:var(--amber)}
+#tt .chk.off{opacity:.35;cursor:not-allowed}#tt .chk.off input{cursor:not-allowed}
+#tt .bar{height:2px;margin-top:18px;background:rgba(243,234,216,.12)}#tt .bar i{display:block;height:100%;width:0;background:var(--amber);box-shadow:0 0 10px rgba(255,179,71,.8);transition:width .3s}
+#tt-rec{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:14px;transform:translateX(-50%);
+  padding:10px 18px;background:#000;box-shadow:0 0 0 1px rgba(255,107,43,.5),0 0 40px rgba(255,107,43,.25);font-size:12px;letter-spacing:.18em}
+#tt-rec.on{display:flex}#tt-rec i{width:9px;height:9px;border-radius:50%;background:var(--ember);box-shadow:0 0 10px 2px rgba(255,107,43,.8);animation:pulse 1.2s ease-in-out infinite}
+#tt-rec button{color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.6);padding:4px 0}
+
+/* ---- the look of a sim page, in the site's own language: no boxes, hairlines that fade, points that glow. The three
+   things to do are numbered in the order you do them (guess, play, read the code), and the guess, where you start,
+   hangs from a lit amber rule. Under .sim so the strategy pages, which share this file, are untouched. */
+#top .id{color:var(--cream);opacity:.45}
+#top .id:before{content:"\00b7";margin-right:12px;opacity:.6}
+.sim #top .no{color:var(--amber);text-shadow:0 0 10px rgba(255,179,71,.5)}
+.sim #top a.no:hover{text-shadow:0 0 14px rgba(255,179,71,1)}
+.sim .plot>.mic{overflow:hidden;text-overflow:ellipsis}
+.sim section>.mic{opacity:1;color:rgba(243,234,216,.45)}
+.sim #predict>.mic:before,.sim #knobs>.mic:before,.sim #codes>.mic:before{content:"01";margin-right:12px;color:var(--amber);text-shadow:0 0 10px rgba(255,179,71,.6)}
+.sim #knobs>.mic:before{content:"02"}.sim #codes>.mic:before{content:"03"}
+.sim #predict{position:relative;padding-left:20px}
+.sim #predict:before{content:"";position:absolute;left:0;top:1px;bottom:4px;width:1px;background:linear-gradient(var(--amber) 55%,rgba(255,179,71,0));box-shadow:0 0 12px rgba(255,179,71,.7)}
+.sim #predict .say{opacity:.92;font-size:14.5px}
+.sim .tog{gap:8px 26px;flex-wrap:wrap;margin:14px 0 0}
+.sim .tog button{padding:9px 0 8px;opacity:.7;border-bottom:1px solid rgba(243,234,216,.2);transition:opacity .25s,color .25s,text-shadow .25s,border-color .25s}
+.sim .tog button:hover{opacity:1;color:var(--amber);border-color:var(--amber)}
+.sim .tog button[aria-pressed=true]{border-color:var(--amber);box-shadow:0 8px 12px -10px rgba(255,179,71,.9)}
+.sim .knob input::-webkit-slider-thumb{width:13px;height:13px;margin-top:-6px}
+.sim .knob input::-moz-range-thumb{width:13px;height:13px}
+.sim .take a:first-child{opacity:1;color:var(--amber);border-color:rgba(255,179,71,.6);text-shadow:0 0 14px rgba(255,179,71,.5)}
+.sim .take a:first-child span{color:inherit}
+
 /* ---- generated sim pages (sim/kit.js): the same parts as the first sim, named by class instead of by its ids */
 .plot.line canvas{height:250px}.plot.hist canvas{height:210px}
 .sim .pane .plot{margin-top:30px}.sim .pane+.pane .plot{margin-top:34px}

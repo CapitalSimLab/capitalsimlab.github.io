@@ -49,7 +49,7 @@
 <p class="also"><span class="mic">also</span><a href="in_the_video.py" download>in_the_video.py<span>↓</span></a></p>
 </section>
 
-<nav class="toc" aria-label="On this page"><a href="#results">results</a><a href="#how">how it works</a><a href="#limits">limits</a><a href="#next">build on it</a><a href="#code-box">the code</a></nav>
+<nav class="toc" aria-label="On this page"><span class="mic">on this page</span><a href="#results">results</a><a href="#how">how it was built</a><a href="#limits">what it can't see</a><a href="#next">build on it</a><a href="#code-box">the code</a><a class="dl" href="fda_510k.py" download>download ↓</a></nav>
 
 <section id="results">
 <h2>results</h2>
@@ -91,7 +91,7 @@
 </section>
 
 <footer>
-<nav class="more"><a href="../">← all strats</a><a href="../../sim/">the sims</a></nav>
+<nav class="more"><a href="../">← all strats</a><a href="../../sim/">play the sims →</a></nav>
 <span>past prices, not trades we made. education only, not financial advice · <a href="../../privacy.html">privacy</a></span>
 </footer>
 </main>
@@ -104,7 +104,7 @@ all.onclick = () => { const open = v.classList.toggle("shut") === false; all.set
 copy.onclick = async () => { const t = [...document.querySelectorAll("#code li")].map((l) => l.textContent).join("\n");
   try { await navigator.clipboard.writeText(t); copy.textContent = "copied"; } catch { copy.textContent = "select and copy"; }
   setTimeout(() => (copy.textContent = "copy"), 1800); };
-const toc = [...document.querySelectorAll(".toc a")], seen = new IntersectionObserver((es) => es.forEach((x) => {
+const toc = [...document.querySelectorAll('.toc a[href^="#"]')], seen = new IntersectionObserver((es) => es.forEach((x) => {
   if (x.isIntersecting) toc.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + x.target.id)); }),
   { rootMargin: "-30% 0px -60% 0px" });
 toc.forEach((a) => seen.observe(document.querySelector(a.getAttribute("href"))));

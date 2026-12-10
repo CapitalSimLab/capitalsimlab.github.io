@@ -1,5 +1,5 @@
-/* The two section pages, sim/ and strats/: one place with two shelves. The switch at the top is the same on both
-   and stays put while the shelf under it changes. Sims are amber (you play them), strats are blue (you run them).
+/* The two section pages, sim/ and strats/: one place with two shelves. The switch at the top is the same on both:
+   a slider whose thumb crosses over as the shelf under it changes. Sims are amber (you play them), strats are blue (you run them).
    Each entry is still the row the pipeline writes (a.row > .n .t .go .d); hub.js adds its picture and the counts. */
 @view-transition{navigation:auto}
 .hub{--acc:var(--amber);--acc-rgb:255,179,71}
@@ -7,29 +7,36 @@
 .hub main{display:block;max-width:1080px}
 .hub .no{color:var(--acc);text-shadow:0 0 10px rgba(var(--acc-rgb),.55)}
 
-/* the switch */
-.switch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:34px 0 0;view-transition-name:hub-switch}
-.switch a{--c:var(--amber);--c-rgb:255,179,71;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
-  gap:4px 16px;align-items:center;padding:20px 22px;border:1px solid rgba(243,234,216,.14);border-radius:14px;
-  background:rgba(10,10,10,.72);transition:border-color .25s,background .25s,box-shadow .25s}
-.switch a.s-strats{--c:var(--blue);--c-rgb:168,209,255}
-.switch svg{grid-row:1/3;width:34px;height:34px;stroke:var(--c);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.55;transition:opacity .25s}
-.switch svg circle{fill:var(--c);stroke:none}
-.switch b{font-weight:400;font-size:22px;letter-spacing:-.01em;opacity:.7;transition:opacity .25s,color .25s}
-.switch i{grid-column:2;font-style:normal;font-size:12px;letter-spacing:.04em;line-height:1.5;opacity:.5}
-.switch em{grid-column:3;grid-row:1/3;font-style:normal;font-size:10px;letter-spacing:.18em;text-align:right;white-space:nowrap;opacity:.5;transition:opacity .25s,color .25s}
-.switch em .ct{display:block;font-size:22px;letter-spacing:0;margin-bottom:4px;min-height:1.2em}
-.switch a:hover{border-color:rgba(var(--c-rgb),.55);background:rgba(var(--c-rgb),.05)}
-.switch a:hover b,.switch a:hover em,.switch a:hover svg{opacity:1}
-.switch a:hover b{color:var(--c)}
-.switch a[aria-current=page]{border-color:var(--c);background:rgba(var(--c-rgb),.08);box-shadow:0 0 28px -6px rgba(var(--c-rgb),.45),inset 0 0 0 1px rgba(var(--c-rgb),.25)}
-.switch a[aria-current=page] b{opacity:1;color:var(--c);text-shadow:0 0 18px rgba(var(--c-rgb),.5)}
-.switch a[aria-current=page] svg{opacity:1}
-.switch a[aria-current=page] i{opacity:.8}
-.switch a[aria-current=page] em{opacity:.9;color:var(--c)}
-.switch a:not([aria-current]) em .go:after{content:" \2192"}
+/* the switch: one slider, the site's own control, with a shelf at each end. The thumb sits at the shelf you are on;
+   click the other word, or drag the thumb across, and it slides over. Above each word its shelf is drawn in points
+   (hub.js): a sim's curve that bends as the pointer moves, a strat's backtest running. */
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:26px 0 0;padding:clamp(84px,15vw,150px) 0 46px;
+  -webkit-user-select:none;user-select:none}
+.switch canvas{position:absolute;left:0;top:0;width:100%;height:clamp(84px,15vw,150px);pointer-events:none}
+.switch a{--c:var(--amber);--c-rgb:255,179,71;display:flex;flex-direction:column;gap:10px;padding-top:6px;min-width:0}
+.switch a.s-strats{--c:var(--blue);--c-rgb:168,209,255;align-items:flex-end;text-align:right}
+.switch b{font-weight:400;font-size:clamp(40px,11.5vw,104px);line-height:.95;letter-spacing:-.03em;color:var(--cream);opacity:.26;
+  transition:opacity .3s,color .3s,text-shadow .3s}
+.switch sup{font-size:.2em;letter-spacing:.08em;vertical-align:top;position:relative;top:.5em;margin-left:.5em}
+.switch i{font-style:normal;font-size:12px;letter-spacing:.04em;line-height:1.55;max-width:36ch;opacity:.4;transition:opacity .3s}
+.switch a:not([aria-current]) i:after{content:"switch \2192";display:block;margin-top:6px;font-size:11px;letter-spacing:.18em;color:var(--c)}
+.switch a[aria-current] b,.switch a:hover b,.switch a:focus-visible b{opacity:1;color:var(--c);text-shadow:0 0 34px rgba(var(--c-rgb),.5)}
+.switch a[aria-current] i,.switch a:hover i{opacity:.75}
+.switch .track{position:absolute;left:0;right:0;bottom:0;height:34px;cursor:pointer;touch-action:none}
+.switch .track:before{content:"";position:absolute;left:0;right:0;top:16px;height:1px;
+  background:linear-gradient(90deg,rgba(255,179,71,.75),rgba(243,234,216,.14) 35%,rgba(243,234,216,.14) 65%,rgba(168,209,255,.75))}
+.switch .thumb{--c:var(--acc);position:absolute;top:9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--c);cursor:grab;
+  box-shadow:0 0 14px 4px rgba(var(--acc-rgb),.7),0 0 0 10px rgba(var(--acc-rgb),.09);transition:left .32s cubic-bezier(.3,.7,.2,1),background .32s,box-shadow .32s;
+  view-transition-name:hub-thumb}
+.strats .switch .thumb,.sims .switch.flip .thumb{left:calc(100% - 15px)}
+.strats .switch.flip .thumb{left:0}
+.sims .switch.flip .thumb{background:var(--blue);box-shadow:0 0 14px 4px rgba(168,209,255,.7),0 0 0 10px rgba(168,209,255,.09)}
+.strats .switch.flip .thumb{background:var(--amber);box-shadow:0 0 14px 4px rgba(255,179,71,.7),0 0 0 10px rgba(255,179,71,.09)}
+.switch.drag .thumb{transition:none;cursor:grabbing}
+.switch.flip a[aria-current] b{opacity:.26;color:var(--cream);text-shadow:none}
+.switch.flip a:not([aria-current]) b{opacity:1;color:var(--c);text-shadow:0 0 34px rgba(var(--c-rgb),.5)}
 
-.hub h1{margin:40px 0 0}
+.hub h1{margin:46px 0 0;font-size:clamp(19px,5vw,24px);letter-spacing:.01em}
 .hub #thesis{color:var(--cream);opacity:.6;max-width:64ch;line-height:1.6}
 
 /* the shelf */
@@ -43,8 +50,7 @@
   background:radial-gradient(60% 70% at 50% 55%,rgba(var(--acc-rgb),.1),transparent)}
 .row .th{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;overflow:hidden}
 .row .th img{position:absolute;display:block;left:0;top:-20%;width:172%;max-width:none;opacity:0;transition:opacity .5s,transform .6s}
-.row[href="skew/"] .th img{top:-53%;width:185%}   /* the first sim was built by hand: its plot sits lower */
-.strats .row .th img{left:-28%;top:-47%;width:162%}
+.strats .row .th img{left:-5%;top:-13%;width:152%}
 .row .th img.on{opacity:.92}
 .row .n{grid-area:n;font-size:10px;letter-spacing:.2em;color:var(--acc)}
 .row .n:before{content:"sim "}.strats .row .n:before{content:"strat "}
@@ -68,15 +74,9 @@
 .hub footer{margin-top:60px}
 
 @media (max-width:640px){
-  .switch{gap:8px;margin-top:26px}
-  .switch a{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:14px 14px 13px;align-content:start}
-  .switch svg{grid-row:1;grid-column:1;width:26px;height:26px}
-  .switch em{grid-column:2;grid-row:1;align-self:start}
-  .switch em .go{display:none}
-  .switch em .ct{font-size:20px;margin:0}
-  .switch b{grid-column:1/-1;font-size:19px}
-  .switch i{grid-column:1/-1;font-size:11px;line-height:1.45}
-  .hub h1{margin-top:30px}
+  .switch{gap:0 12px;margin-top:18px}
+  .switch i{font-size:11px}
+  .hub h1{margin-top:34px}
   #list{margin-top:26px}
   .grid{grid-template-columns:minmax(0,1fr);gap:14px}
 }
