@@ -1,5 +1,5 @@
 # Copied Trading Signal Profits: how fast does a copied signal's profit fade
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/crowding/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/crowding/
 # Education only, not financial advice.
 
 import numpy as np

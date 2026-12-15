@@ -1,5 +1,5 @@
 # HAR vs Trees: fresh fits may beat fancy models
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/refit/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/refit/
 # Education only, not financial advice.
 
 import numpy as np, numpy.random as r

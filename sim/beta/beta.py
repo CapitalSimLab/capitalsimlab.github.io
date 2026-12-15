@@ -1,5 +1,5 @@
 # Beta Drifts Toward 1: why a wild stock's swing usually calms down
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/beta/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/beta/
 # Education only, not financial advice.
 
 import numpy as np

@@ -1,5 +1,5 @@
 # Glosten-Milgrom Spread: a spread with zero costs
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/spread/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/spread/
 # Education only, not financial advice.
 
 import numpy as np

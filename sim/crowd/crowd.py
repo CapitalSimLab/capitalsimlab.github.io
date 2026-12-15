@@ -1,5 +1,5 @@
 # Stock Signals for Sale: if a trading signal works, why sell it?
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/crowd/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/crowd/
 # Education only, not financial advice.
 
 import numpy as np

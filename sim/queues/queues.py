@@ -1,5 +1,5 @@
 # Stock Order Book Odds: what sets the chance the price rises next?
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/queues/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/queues/
 # Education only, not financial advice.
 
 import numpy as np

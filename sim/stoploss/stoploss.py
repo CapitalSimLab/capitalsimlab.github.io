@@ -1,5 +1,5 @@
 # Stop-Loss Rules: when selling after a drop actually helps
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/stoploss/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/stoploss/
 # Education only, not financial advice.
 
 import numpy as np

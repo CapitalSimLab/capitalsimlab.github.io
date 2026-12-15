@@ -1,5 +1,5 @@
 # Sharpe Ratio Test: more assets, more false rejections
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/sharpe/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/sharpe/
 # Education only, not financial advice.
 
 import numpy as np

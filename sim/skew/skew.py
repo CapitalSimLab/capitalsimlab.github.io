@@ -1,5 +1,5 @@
 # Black-Scholes Skew: one volatility cannot price every strike
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/skew/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/skew/
 # Education only, not financial advice.
 
 import numpy as np, statistics as st

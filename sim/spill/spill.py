@@ -1,5 +1,5 @@
 # Ethereum Price-Gap Arbitrage: why one-second blocks multiply smaller arbitrage trades
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/spill/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/spill/
 # Education only, not financial advice.
 
 import numpy as np

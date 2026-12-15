@@ -1,5 +1,5 @@
 # Gaussian Copula: one number decided senior risk
-# Capital Sim Lab · play with it: https://capitalsimlab.github.io/sim/copula/
+# Capital Sim Lab · play with it: https://capitalsimlab.com/sim/copula/
 # Education only, not financial advice.
 
 import numpy as np
