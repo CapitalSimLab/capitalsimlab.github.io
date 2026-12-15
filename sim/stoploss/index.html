@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stop-Loss Rules: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag how much a drop carries on and what the safe place pays, and watch when a stop-loss helps. Simulated months, live in your browser, with the Python behind every number. Education only.">
+<meta property="og:title" content="Stop-Loss Rules: play with the simulation">
+<meta property="og:description" content="A stop-loss only grows your money faster when one bad month brings another. Drag how much a drop carries on and watch selling turn from a cost into a gain.">
+<meta property="og:image" content="https://capitalsimlab.github.io/sim/stoploss/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.github.io/sim/stoploss/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="when_a_stop_loss_actually_stops_losses_s_20261214_194723">
+<link rel="canonical" href="https://capitalsimlab.github.io/sim/stoploss/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="stoploss.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="stoploss.py" style="color:#ffb347">stoploss.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">010</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>stop-loss rules</h1>
+<p id="thesis">when selling after a drop actually helps</p>
+</div>
+
+<section id="plots" class="even">
+<div id="kpis">
+<div class="kpi put"><span class="mic">stop · luck</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi"><span class="mic">months stopped</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">stop · momentum</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot hist" id="p0"><div class="mic">pure luck · the month after a drop</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p0-hot">months past the bond line</span><span class="tag t-dim" id="p0-lens"></span></div></div>
+<div class="xl" id="p0-x"></div></div>
+<div class="pane"><div class="plot hist" id="p1"><div class="mic">momentum · the month after a drop</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p1-hot">months past the bond line</span><span class="tag t-dim" id="p1-lens"></span></div></div>
+<div class="xl" id="p1-x"></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-ember" id="kn-carry"><span class="mic">a drop carries on</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How much of a bad month carries into the next"></label>
+<label class="knob k-sand" id="kn-bond"><span class="mic">safe place pays</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Monthly return of the safe place"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Make a drop carry on <b>only a third as much</b>, 5% instead of 15%. What happens to what the stop-loss earns under momentum?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">stoploss.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-random_gain"></span> <span id="o-momentum_gain"></span> <span id="o-stopped_pct"></span><small>600k months here · 600k in the video</small></div>
+<div class="take"><a href="stoploss.py" download>stoploss.py<span>↓</span></a><a href="stoploss.ipynb" download>stoploss.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/stoploss/stoploss.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="stoploss"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · kaminski &amp; lo (2008), sifr working paper</span>
+<span>simulated stock months · mean 0.8%, swing 4.5% a month · sell after a 5% drop, safe place for one month</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
