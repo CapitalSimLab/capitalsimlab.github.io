@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Beta Drifts Toward 1: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag the luck in a stock&#x27;s own news and watch a beta of 2 drift back toward 1. Simulated stocks, live in your browser, with the Python behind every number. Education only.">
+<meta property="og:title" content="Beta Drifts Toward 1: play with the simulation">
+<meta property="og:description" content="A wild stock&#x27;s beta usually calms down, because part of it was lucky timing. Drag the stock&#x27;s own news and watch the next beta for a 2 move.">
+<meta property="og:image" content="https://capitalsimlab.github.io/sim/beta/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.github.io/sim/beta/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="why_every_stock_s_market_sensitivity_dri_20261215_073424">
+<link rel="canonical" href="https://capitalsimlab.github.io/sim/beta/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="beta.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="beta.py" style="color:#ffb347">beta.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">011</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>beta drifts toward 1</h1>
+<p id="thesis">why a wild stock's swing usually calms down</p>
+</div>
+
+<section id="plots" class="one">
+<div id="kpis">
+<div class="kpi put"><span class="mic">drop for a 2</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi"><span class="mic">drifts toward</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">next for a 2</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot hist" id="p0"><div class="mic">simulated stocks · beta, first 7 years</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p0-hot"></span><span class="tag t-dim" id="p0-lens"></span></div></div>
+<div class="xl" id="p0-x"></div></div>
+</section>
+
+<section id="knobs" class="k3">
+<div class="mic">now move something</div>
+<label class="knob k-ember" id="kn-luck"><span class="mic">own news swings</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How hard a stock&#x27;s own news moves it each month"></label>
+<label class="knob k-sand" id="kn-spread"><span class="mic">true betas spread</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How far true betas spread around 1"></label>
+<label class="knob k-amber" id="kn-calm"><span class="mic">firms really calm</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How far each firm really steadies toward 1"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Make each stock's own news swing <b>twice as hard</b>. What happens to the next beta of a stock that scored 2?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">beta.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-crossing"></span> <span id="o-forecast"></span><small>20k firms here · 2k in the video</small></div>
+<div class="take"><a href="beta.py" download>beta.py<span>↓</span></a><a href="beta.ipynb" download>beta.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/beta/beta.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="beta"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · blume (1971), via brzeszczynski, gajdka &amp; schabek · blume (1975), via rba · byu library bloomberg guide</span>
+<span>simulated stocks, two 84-month windows of market and own-news returns</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
