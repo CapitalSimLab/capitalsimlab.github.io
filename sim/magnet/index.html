@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Halts That Pull Crashes: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag how close the sellers&#x27; fear builds, and watch the fall speed up near the halt line. Simulated mornings, live in your browser, with the 14 lines of Python behind every number. Education only.">
+<meta property="og:title" content="Halts That Pull Crashes: play with the simulation">
+<meta property="og:description" content="A line built to stop a crash can pull the crash closer. Drag the fear and watch the magnet effect.">
+<meta property="og:image" content="https://capitalsimlab.com/sim/magnet/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.com/sim/magnet/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="why_trading_halts_can_speed_up_a_crash_i_20261215_143438">
+<link rel="canonical" href="https://capitalsimlab.com/sim/magnet/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="magnet.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="magnet.py" style="color:#ffb347">magnet.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">012</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>halts that pull crashes</h1>
+<p id="thesis">fear of a halt speeds the fall</p>
+</div>
+
+<section id="plots" class="one">
+<div id="kpis">
+<div class="kpi"><span class="mic">halt level</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi put"><span class="mic">points to fall</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">times faster</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">the index and its halt line</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p0-m0">pause at 5% fall</span><span class="tag t-bronze" id="p0-m1">7%: shut for day</span><span class="tag t-bronze" id="p0-g0">15-min pause</span><span class="tag t-dim" id="p0-vid">the video</span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>0</span><span>60</span><span>120</span><span>180</span><span>240</span></div></div>
+</section>
+
+<section id="knobs" class="k1">
+<div class="mic">now move something</div>
+<label class="knob k-sand" id="kn-fear"><span class="mic">rush builds within</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How close to the line the rush to sell builds"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Let the rush to sell build over a <b>wider stretch</b>, 0.8 points instead of 0.6. What happens to how much faster the index falls near the line?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">magnet.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-halt_level"></span> <span id="o-ratio"></span><small>12k paths here · 5000 in the video</small></div>
+<div class="take"><a href="magnet.py" download>magnet.py<span>↓</span></a><a href="magnet.ipynb" download>magnet.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/magnet/magnet.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="magnet"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · bank of finland bofit weekly 2016/1 · cfa institute, market integrity insights · wong, kong &amp; li, pacific-basin finance journal 61 · subrahmanyam, journal of finance 49(1), 237-254 · chen, petukhov, wang &amp; xing, journal of finance 79(2), 1405-1455</span>
+<span>simulated mornings of china's main stock index at 3,700 · trading pauses at a 5% fall</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
