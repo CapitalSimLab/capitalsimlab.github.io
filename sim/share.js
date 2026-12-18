@@ -11,7 +11,7 @@
 // which keeps nothing. The visitor's access token travels sealed (encrypted by the Worker), lives only in this
 // tab's sessionStorage and can be revoked with "disconnect".
 
-const API = "https://capitalsimlab-tiktok.tiktok-share.workers.dev";   // the Worker (workers/tiktok-share in the yts repo)
+const API = "https://auth.capitalsimlab.com";   // the Worker (workers/tiktok-share in the yts repo); TikTok refuses redirect hosts with "tik"/"tok"
 const W = 1080, H = 1920, FPS = 30, MAX_S = 60, MIN_S = 3, BPS = 5e6;
 const MUSIC = "https://www.tiktok.com/legal/page/global/music-usage-confirmation/en";
 const BRANDED = "https://www.tiktok.com/legal/page/global/bc-policy/en";
