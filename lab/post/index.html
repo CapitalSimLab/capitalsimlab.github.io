@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Post by hand · Capital Sim Lab</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../favicon.png">
+<style>
+:root{--cream:#f3ead8;--amber:#ffb347;--blue:#a8d1ff;--sand:#dcbb8c}
+html,body{margin:0;background:#000;color:var(--cream);font:14px/1.45 ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.top{font-size:11px;letter-spacing:.2em;opacity:.7;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px 2px rgba(255,179,71,.7)}
+h1{font-size:17px;font-weight:500;margin:14px 0 4px}
+.sub{color:var(--sand);font-size:12px;margin:0 0 16px}
+.step{font-size:11px;letter-spacing:.18em;opacity:.55;margin:20px 0 8px}
+button{font:inherit;width:100%;padding:15px;border-radius:12px;border:1px solid rgba(255,179,71,.5);background:rgba(255,179,71,.12);color:var(--amber);font-size:15px;cursor:pointer}
+button.done{border-color:rgba(130,210,140,.6);background:rgba(130,210,140,.12);color:#8fd99a}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.grid img,.grid video{width:100%;border-radius:6px;display:block;background:#111}
+.one video{width:100%;border-radius:10px;margin-top:10px}
+pre{white-space:pre-wrap;word-wrap:break-word;background:#0d0d0d;border:1px solid #222;border-radius:10px;padding:12px;margin:10px 0 0;font:13px/1.5 inherit;color:var(--cream)}
+.note{font-size:12px;opacity:.6;margin-top:8px}
+.err{color:#ff8a80;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><i class="dot"></i>capital sim lab · post by hand</div>
+<div id="app"><p class="note">Loading…</p></div>
+</main>
+<script>
+const RAW = "https://raw.githubusercontent.com/CapitalSimLab/capitalsimlab.github.io/handoff/";
+const id = new URLSearchParams(location.search).get("id") || "";
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+async function load() {
+  if (!/^[a-f0-9]{6,20}$/.test(id)) throw new Error("This link has no post id.");
+  const r = await fetch(`${RAW}${id}/post.json?t=${Date.now()}`, {cache: "no-store"});
+  if (!r.ok) throw new Error("This post isn't waiting any more (or GitHub hasn't served it yet: try again in a minute).");
+  return r.json();
+}
+
+async function files(post) {
+  return Promise.all(post.files.map(async (name, i) => {
+    const b = await (await fetch(`${RAW}${id}/${name}`)).blob();
+    return new File([b], name, {type: b.type || (name.endsWith(".mp4") ? "video/mp4" : "image/png")});
+  }));
+}
+
+function render(post) {
+  const video = post.files.some(f => f.endsWith(".mp4"));
+  const media = post.files.map(f => video
+    ? `<video src="${RAW}${id}/${esc(f)}" controls playsinline preload="metadata"></video>`
+    : `<img src="${RAW}${id}/${esc(f)}" alt="still ${esc(f)}">`).join("");
+  app.innerHTML = `
+    <h1>${esc(post.title)}</h1>
+    <p class="sub">${esc(post.where)}</p>
+    <div class="step">1 · save ${video ? "the video" : `all ${post.files.length} photos`}</div>
+    <button id="save">${video ? "Save video" : `Save ${post.files.length} photos`}</button>
+    <p class="note">Then pick "Save ${video ? "Video" : post.files.length + " Images"}" in the share sheet.${video ? "" : " They save in order."}</p>
+    <div class="${video ? "one" : "grid"}">${media}</div>
+    <div class="step">2 · copy the caption</div>
+    <button id="copy">Copy caption</button>
+    <pre>${esc(post.caption)}</pre>
+    <div class="step">3 · post it, then tap Posted in Telegram</div>
+    <p class="note">${esc(post.how || "")}</p>`;
+  const save = document.getElementById("save"), copy = document.getElementById("copy");
+  let ready = files(post);
+  save.onclick = async () => {
+    try {
+      const fs = await ready;
+      if (navigator.canShare && navigator.canShare({files: fs})) {
+        await navigator.share({files: fs});
+        save.classList.add("done"); save.textContent = "Saved";
+      } else {
+        save.textContent = "Long-press each one to save it";
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") save.textContent = "Couldn't share: long-press each one to save it";
+    }
+  };
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(post.caption);
+      copy.classList.add("done"); copy.textContent = "Copied";
+    } catch (e) { copy.textContent = "Select the text below and copy it"; }
+  };
+}
+
+load().then(render).catch(e => { app.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
