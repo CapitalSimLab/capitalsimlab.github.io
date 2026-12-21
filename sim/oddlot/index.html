@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stocks&#x27; Hidden Better Prices: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag the share count the official price needs and watch how often a small seller beats it. A made-up market, live in your browser, with the 14 lines of Python behind every number. Education only.">
+<meta property="og:title" content="Stocks&#x27; Hidden Better Prices: play with the simulation">
+<meta property="og:description" content="Your screen&#x27;s best price wasn&#x27;t always the best. Drag the rule and see how often a small order is cheaper.">
+<meta property="og:image" content="https://capitalsimlab.com/sim/oddlot/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.com/sim/oddlot/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="small_orders_quote_better_prices_than_th_20261220_163404">
+<link rel="canonical" href="https://capitalsimlab.com/sim/oddlot/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="oddlot.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="oddlot.py" style="color:#ffb347">oddlot.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">015</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>stocks' hidden better prices</h1>
+<p id="thesis">why tiny stock orders beat the official price</p>
+</div>
+
+<section id="plots" class="one">
+<div id="kpis">
+<div class="kpi"><span class="mic">avg gap</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi put"><span class="mic">avg, 10 shares</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">cheaper, in 10</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot hist" id="p0"><div class="mic">cents cheaper than the official price</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p0-hot">a small order is cheaper</span><span class="tag t-dim" id="p0-lens"></span></div></div>
+<div class="xl" id="p0-x"></div></div>
+</section>
+
+<section id="knobs" class="k1">
+<div class="mic">now move something</div>
+<label class="knob k-amber" id="kn-lot"><span class="mic">official counts</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Shares an order needs to count toward the official price"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Make the official price count only orders of <b>150 shares or more</b>. How often is a small order cheaper?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">more often</button><button data-g="flat">no change</button><button data-g="down">less often</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">oddlot.py · the 14 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-in_ten"></span> <span id="o-avg_cents"></span> <span id="o-saving"></span><small>40k moments here · 5k in the video</small></div>
+<div class="take"><a href="oddlot.py" download>oddlot.py<span>↓</span></a><a href="oddlot.ipynb" download>oddlot.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/oddlot/oddlot.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="oddlot"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · bartlett, mccrary &amp; o'hara, the market inside the market: odd-lot quotes (nber working paper; rfs 38(3): 661-711) · sec, regulation nms amendments, federal register · douglas, office of financial research working paper 25-01</span>
+<span>a made-up market of 30 sellers with random sizes (1 to 299 shares) and random prices around $3,000</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
