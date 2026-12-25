@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Every Slope Is Trading: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag the cheap-stock edge and the noise, and watch each month&#x27;s slope and the trade&#x27;s profit move together. Simulated months, live in your browser, with the 13 lines of Python behind every number. Education only.">
+<meta property="og:title" content="Every Slope Is Trading: play with the simulation">
+<meta property="og:description" content="Each month&#x27;s slope is one trade&#x27;s profit. Drag the numbers and watch them stay matched.">
+<meta property="og:image" content="https://capitalsimlab.com/sim/slope/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.com/sim/slope/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="every_regression_coefficient_is_secretly_20261222_001311">
+<link rel="canonical" href="https://capitalsimlab.com/sim/slope/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="slope.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="slope.py" style="color:#ffb347">slope.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">020</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>every slope is trading</h1>
+<p id="thesis">each month's slope is one trade's profit</p>
+</div>
+
+<section id="plots" class="one">
+<div id="kpis">
+<div class="kpi"><span class="mic">months checked</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi put"><span class="mic">end bet size</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">slope = profit</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">each month: the slope and the trade</div><div class="cv"><canvas></canvas>
+<span class="tag t-bronze" id="p0-m0">zero</span><span class="tag t-cream" id="p0-m1">average month</span><span class="tag t-dim" id="p0-vid">the video</span><span class="tag t-cream" id="p0-s0">slope</span><span class="tag t-cream" id="p0-s1">trade profit</span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>0</span><span>60</span><span>120</span><span>180</span><span>240</span></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-sand" id="kn-edge"><span class="mic">cheap stocks earn</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Average extra return per step toward cheaper"></label>
+<label class="knob k-ember" id="kn-noise"><span class="mic">stock noise</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Size of each stock&#x27;s random monthly move"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Make each stock's random move <b>twice as big</b>. In what share of months will the slope still equal the trade's profit?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">more months</button><button data-g="flat">the same</button><button data-g="down">fewer months</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">slope.py · the 13 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-agree"></span> <span id="o-ends"></span><small>240 series here · 240 in the video</small></div>
+<div class="take"><a href="slope.py" download>slope.py<span>↓</span></a><a href="slope.ipynb" download>slope.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/slope/slope.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="slope"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · journal of political economy · arxiv · journal of finance</span>
+<span>simulated months of stocks sorted by price · cheap stocks earn a little more on average, plus noise</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
