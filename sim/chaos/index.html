@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tiny errors multiply: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag how much closer the pendulums start and watch how little time it buys. Simulated pendulum gaps, live in your browser, with the 16 lines of Python behind every number. Education only.">
+<meta property="og:title" content="Tiny errors multiply: play with the simulation">
+<meta property="og:description" content="Tiny errors multiply. Start a million times closer and you buy only about nine more seconds.">
+<meta property="og:image" content="https://capitalsimlab.com/sim/chaos/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.com/sim/chaos/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="thousand_pendulums_20261224">
+<link rel="canonical" href="https://capitalsimlab.com/sim/chaos/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="chaos.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="chaos.py" style="color:#ffb347">chaos.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">018</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>tiny errors multiply</h1>
+<p id="thesis">a far closer start buys only a few more seconds</p>
+</div>
+
+<section id="plots" class="even">
+<div id="kpis">
+<div class="kpi put"><span class="mic">first lost</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi"><span class="mic">closer lost</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">time bought</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">the gap grows, then fills the picture</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p0-d0">lost</span><span class="tag t-amber" id="p0-d1">lost later</span><span class="tag t-bronze" id="p0-m0">prediction lost</span><span class="tag t-dim" id="p0-vid">the video</span><span class="tag t-ember" id="p0-s0">first start</span><span class="tag t-amber" id="p0-s1">closer start</span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div></div>
+<div class="pane"><div class="plot line" id="p1"><div class="mic">each extra zero buys the same few seconds</div><div class="cv"><canvas></canvas>
+<span class="tag t-amber" id="p1-d0">your start</span><span class="tag t-dim" id="p1-vid">the video</span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>0</span><span>3</span><span>6</span><span>9</span><span>12</span></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-amber" id="kn-digits"><span class="mic">start closer by</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How many zeros in how many times closer the second start is"></label>
+<label class="knob k-ember" id="kn-gap"><span class="mic">first start spread</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How far apart the first pendulums start, in degrees"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Start the pendulums not a million but <b>a trillion times closer</b> (12 zeros). How much time does that buy?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">it rises</button><button data-g="flat">nothing</button><button data-g="down">it falls</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">chaos.py · the 16 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-t_first"></span> <span id="o-t_closer"></span> <span id="o-bought"></span><small>the same arithmetic as the video</small></div>
+<div class="take"><a href="chaos.py" download>chaos.py<span>↓</span></a><a href="chaos.ipynb" download>chaos.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/chaos/chaos.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="chaos"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>a thousand pendulums started within a thousandth of a degree · prediction lost when the gap reaches 90°</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
