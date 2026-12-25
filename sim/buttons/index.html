@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pull one button: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Drag how many threads are tied and watch one clump take over. A random network of buttons and threads, live in your browser, with the 16 lines of Python behind every number. Education only.">
+<meta property="og:title" content="Pull one button: play with the simulation">
+<meta property="og:description" content="A few more threads and one clump takes over. Drag the threads and pull the red button.">
+<meta property="og:image" content="https://capitalsimlab.com/sim/buttons/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.com/sim/buttons/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="pull_one_button_the_moment_everything_co_20261224">
+<link rel="canonical" href="https://capitalsimlab.com/sim/buttons/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="buttons.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="buttons.py" style="color:#ffb347">buttons.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">019</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>pull one button</h1>
+<p id="thesis">a few more threads and one clump takes over</p>
+</div>
+
+<section id="plots">
+<div id="kpis">
+<div class="kpi"><span class="mic">first pull</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi put"><span class="mic">biggest drag</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">second pull</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">buttons that come with each pull</div><div class="cv"><canvas></canvas>
+<span class="tag t-bronze" id="p0-d0">tipping point</span><span class="tag t-cream" id="p0-d1">first pull</span><span class="tag t-amber" id="p0-d2">second pull</span><span class="tag t-dim" id="p0-vid">the video</span><span class="tag t-blue" id="p0-s0">largest clump</span><span class="tag t-amber" id="p0-s1">red button</span>
+<div class="yl"></div></div></div>
+<div class="xl"><span>0</span><span>200</span><span>400</span><span>600</span><span>800</span><span>1,000</span></div></div>
+<div class="pane"><div class="plot hist" id="p1"><div class="mic">every button at the second pull</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p1-hot"></span><span class="tag t-dim" id="p1-lens"></span></div></div>
+<div class="xl" id="p1-x"></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-sand" id="kn-before"><span class="mic">first pull at</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Threads tied before the first pull"></label>
+<label class="knob k-ember" id="kn-after"><span class="mic">second pull at</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Threads tied before the second pull"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Tie <b>100 fewer threads</b> before the second pull, 500 instead of 600. How many buttons come with the red one?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">more</button><button data-g="flat">about the same</button><button data-g="down">far fewer</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">buttons.py · the 16 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-few"></span> <span id="o-drag"></span> <span id="o-many"></span><small>the same arithmetic as the video</small></div>
+<div class="take"><a href="buttons.py" download>buttons.py<span>↓</span></a><a href="buttons.ipynb" download>buttons.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/buttons/buttons.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="buttons"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · wikipedia · arxiv · federal reserve</span>
+<span>1,000 buttons, threads tied between random pairs · the same red button pulled twice</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>

@@ -267,3 +267,4 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
   #knobs.k1{grid-template-columns:minmax(0,1fr)}#knobs.k1>.mic{grid-column:1}#knobs.k1 #reset{grid-column:1}
   #knobs.k2{grid-template-columns:repeat(2,minmax(0,1fr))}#knobs.k2>.mic{grid-column:1}#knobs.k2 #reset{grid-column:2}
 }
+footer,#more,#foot{overflow-wrap:anywhere}
