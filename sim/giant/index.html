@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cancel the big pull: a playable simulation · Capital Sim Lab</title>
+<meta name="description" content="Shrink the giant wheel until the bell rings only at primes, then cancel the market&#x27;s pull on Palantir and see the alpha. Live in your browser, with the 16 lines of Python behind every number. Education only.">
+<meta property="og:title" content="Cancel the big pull: play with the simulation">
+<meta property="og:description" content="One giant pull hides what all the others do. Cancel it and see what still climbs.">
+<meta property="og:image" content="https://capitalsimlab.com/sim/giant/og.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://capitalsimlab.com/sim/giant/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="sim-run" content="the_riemann_machine_that_rings_on_primes_20261227">
+<link rel="canonical" href="https://capitalsimlab.com/sim/giant/">
+<link rel="icon" href="../../favicon.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../sim.css">
+<link rel="modulepreload" href="giant.js">
+<link rel="modulepreload" href="../kit.js">
+<link rel="modulepreload" href="../common.js">
+<script>
+// count the visit without cookies; a link's ?s= tag names where it was placed, then leaves the address bar
+(function () { var q = new URLSearchParams(location.search), s = q.get("s"), m = { yt: "youtube", tt: "tiktok", ig: "instagram", fb: "facebook", x: "x", th: "threads", li: "linkedin", nl: "newsletter" };
+  window.goatcounter = { path: location.pathname }; if (s && m[s]) window.goatcounter.referrer = m[s];
+  if (s) { q.delete("s"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } })();
+</script>
+<script data-goatcounter="https://capitalsimlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="sim">
+<canvas id="dust" aria-hidden="true"></canvas>
+<noscript><p style="position:relative;padding:24px;font:13px/1.6 monospace;color:#f3ead8">this sim needs javascript to run. the code behind it is here: <a href="giant.py" style="color:#ffb347">giant.py</a></p></noscript>
+<main>
+<header id="top"><a id="home" href="../../" aria-label="Capital Sim Lab home"><i class="dot"></i>capital sim lab</a><a class="no" href="../" aria-label="All sims">sims</a><span class="id">022</span><button id="more-open" aria-haspopup="dialog">one sim a week →</button></header>
+<div id="left">
+<div id="head">
+<h1>cancel the big pull</h1>
+<p id="thesis">one giant pull hides what all the others do</p>
+</div>
+
+<section id="plots">
+<div id="kpis">
+<div class="kpi put"><span class="mic">false alarms</span><span class="n" id="k0"></span><span class="r" id="r0"></span></div>
+<div class="kpi"><span class="mic">pull cancelled</span><span class="n" id="k1"></span><span class="r" id="r1"></span></div>
+<div class="kpi hot"><span class="mic">still climbs</span><span class="n" id="k2"></span><span class="r" id="r2"></span></div>
+</div>
+<div class="pane"><div class="plot line" id="p0"><div class="mic">thirty wheels' pulls, added up</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p0-d0">at 4</span><span class="tag t-cream" id="p0-m0">the bell</span><span class="tag t-dim" id="p0-vid">the video</span>
+<div class="yl"></div></div></div>
+<div class="xl at"><span style="left:calc(30px + (100% - 44px) * 0.0435)">2</span><span style="left:calc(30px + (100% - 44px) * 0.1739)">5</span><span style="left:calc(30px + (100% - 44px) * 0.2609)">7</span><span style="left:calc(30px + (100% - 44px) * 0.4348)">11</span><span style="left:calc(30px + (100% - 44px) * 0.5217)">13</span><span style="left:calc(30px + (100% - 44px) * 0.6957)">17</span><span style="left:calc(30px + (100% - 44px) * 0.7826)">19</span><span style="left:calc(30px + (100% - 44px) * 0.9565)">23</span></div></div>
+<div class="pane"><div class="plot hist" id="p1"><div class="mic">what a month of pure noise looks like</div><div class="cv"><canvas></canvas>
+<span class="tag t-ember" id="p1-hot">noise that climbs as high</span><span class="tag t-dim" id="p1-lens"></span></div></div>
+<div class="xl" id="p1-x"></div></div>
+</section>
+
+<section id="knobs" class="k2">
+<div class="mic">now move something</div>
+<label class="knob k-ember" id="kn-giant"><span class="mic">the big wheel&#x27;s size</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="How many times its own size the big wheel grows to"></label>
+<label class="knob k-sand" id="kn-bet"><span class="mic">bet against the market</span><span class="v"></span><input type="range" min="0" max="1000" value="0" aria-label="Dollars bet against the market for each dollar of Palantir held"></label>
+<button id="reset">back to the video's values</button>
+<p class="say" id="verdict"></p>
+</section>
+</div>
+
+<div id="side">
+<section id="predict">
+<div class="mic">before you touch anything</div>
+<p class="say">Shrink the big wheel back to <b>its own size</b>, the same as in the prime machine. What happens to the false alarms?</p>
+<div class="tog" role="group" aria-label="Your guess"><button data-g="up">more of them</button><button data-g="flat">the same</button><button data-g="down">fewer</button></div>
+</section>
+
+<section id="codes">
+<div class="mic">giant.py · the 16 lines behind every number</div>
+<ol id="code"></ol>
+<div id="out">out <span id="o-false_alarms"></span> <span id="o-noise_as_high"></span> <span id="o-still_climbs"></span><small>200k drawn here · share from the 4k in the video</small></div>
+<div class="take"><a href="giant.py" download>giant.py<span>↓</span></a><a href="giant.ipynb" download>giant.ipynb<span>↓</span></a><a href="https://colab.research.google.com/github/CapitalSimLab/capitalsimlab.github.io/blob/main/sim/giant/giant.ipynb" target="_blank" rel="noopener">open in colab<span>↗</span></a></div>
+</section>
+</div>
+
+<aside id="more" aria-label="Newsletter, sources and links"><div class="card">
+<button id="more-x" aria-label="Close">×</button>
+<section id="nl">
+<div class="mic">one new sim a week, with its code</div>
+<form id="mail" action="https://app.kit.com/forms/10289136/subscriptions" method="post" target="_blank"><input type="email" name="email_address" required autocomplete="email" placeholder="you@somewhere" aria-label="Email address"><input type="hidden" name="fields[sim]" value="giant"><button>send →</button></form>
+<p class="mailnote" role="status">free. you confirm by email, and can leave with one click.</p>
+</section>
+
+<footer>
+<span>sources · wikipedia · www-users.cse.umn.edu</span>
+<span>thirty wheels, one of them a giant · one month of palantir, up 29.1%, with the market up 3.3% and a beta of 1.86</span>
+<span>education only, not financial advice · <a href="../">all sims</a> · <a href="../../privacy.html">privacy</a></span>
+</footer>
+</div></aside>
+<div id="foot"><span>education only, not financial advice</span><button id="more-open2" aria-haspopup="dialog">sources · links · privacy</button></div>
+</main>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>
